@@ -87,7 +87,7 @@
     <h2>兩種封面，<br>選一種說你的故事</h2>
     <div class="plans">
       <article class="plan">
-        <div class="plan-cover red"><div class="logo"></div><p>封面人物</p></div>
+        <div class="plan-cover red" role="button" tabindex="0" data-sample="jng-001" aria-label="播放範例影片"><div class="logo"></div><p>封面人物</p><span class="play">▶ 看範例影片</span></div>
         <div class="plan-body">
           <p class="plan-tag">方案 A</p>
           <h3>封面人物</h3>
@@ -102,7 +102,7 @@
         </div>
       </article>
       <article class="plan">
-        <div class="plan-cover ink interview">
+        <div class="plan-cover ink interview" role="button" tabindex="0" data-sample="jng-018" aria-label="播放範例影片">
           <div class="logo"></div>
           <p class="iv-en">The Interview</p>
           <svg class="iv-art" viewBox="0 0 120 120" aria-hidden="true">
@@ -114,6 +114,7 @@
             </g>
           </svg>
           <p class="iv-zh">深度專訪</p>
+          <span class="play">▶ 看範例影片</span>
         </div>
         <div class="plan-body">
           <p class="plan-tag">方案 B</p>
@@ -348,6 +349,17 @@
     <div class="modal-foot">
       <p class="hint center" id="scrollHint">請滑到最底部，閱讀完畢後才能同意</p>
       <button type="button" class="btn btn-red btn-block" id="agreeBtn" disabled>我已閱讀並同意</button>
+    </div>
+  </div>
+</div>
+
+<!-- 範例影片 -->
+<div class="modal sample" id="sampleModal" hidden>
+  <div class="modal-box">
+    <div class="modal-head"><b id="sampleTitle">範例影片</b><button type="button" class="flow-x" data-close aria-label="關閉">✕</button></div>
+    <div class="sample-body">
+      <video id="sampleVideo" controls playsinline preload="none"></video>
+      <p class="sample-note" id="sampleNote"></p>
     </div>
   </div>
 </div>

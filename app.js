@@ -9,10 +9,12 @@
   /* ========== 內容資料 ========== */
   const WORKS = [
     // note：一句話介紹客戶與這首歌的關係
-    { id: "jng-018", name: "張力文", song: "查某囡仔", note: "謝謝我的偶像，讓我找到生活的力量。" },
-    { id: "jng-016", name: "MILI", song: "我不需要每一個人都愛我", note: "離婚不代表你是失敗者。" },
-    { id: "jng-004", name: "丁衣凡", song: "Forever Young", note: "當歌手，是年輕時的夢想；這首歌，讓夢回到當年。" },
-    { id: "jng-001", name: "凱薩琳", song: "當你", note: "當了媽媽，喜歡唱歌的那顆心，一直都在。" },
+    // vc：黑膠唱片顏色（依影片畫面色調）
+    { id: "jng-018", name: "張力文", song: "查某囡仔", note: "謝謝我的偶像，讓我找到生活的力量。", vc: "#d9a531" },
+    { id: "jng-016", name: "MILI", song: "我不需要每一個人都愛我", note: "離婚不代表你是失敗者。", vc: "#b3202a" },
+    { id: "jng-004", name: "丁衣凡", song: "Forever Young", note: "當歌手，是年輕時的夢想；這首歌，讓夢回到當年。", vc: "#2f7a56" },
+    { id: "jng-013", name: "高以恒", song: "普通朋友", note: "這首歌是我歌唱人生的啟蒙，謝謝陶喆！", vc: "#d8682a" },
+    { id: "jng-001", name: "凱薩琳", song: "當你", note: "當了媽媽，喜歡唱歌的那顆心，一直都在。", vc: "#3d6fb0" },
   ];
   const QUOTES = [
     { name: "丁衣凡", song: "Forever Young", title: "完全就是我要的感覺！", text: "歌手一直是人生的夢想，雖然礙於現實無法實現，但謝謝見怪的服務，讓我夢回了當年，收到成品也覺得好精緻、好感動。" },
@@ -20,10 +22,10 @@
     { name: "HENRY", song: "普通朋友", title: "想不到有這種效果！", text: "第一次嘗試這種專業的錄音體驗，蠻特別的，看到成果也覺得質感真的很好。很推薦給想要經營自媒體的朋友。" },
   ];
   const CHAPTERS = [
-    ["Ⅰ", "選一首歌", "選一首對你有意義的歌，告訴我們想唱給誰。編曲會貼近原曲，並依你的音域調整 Key。"],
+    ["Ⅰ", "選一首歌", "我們連結 YouTube 全曲庫，讓你任意選擇想要的歌曲，再告訴我們想唱給誰。編曲會貼近原曲，並依你的音域調整 Key。"],
     ["Ⅱ", "錄音室的兩小時", "老師在現場一句一句帶你唱，不需要很會唱，只要帶著想唱的心情來。"],
     ["Ⅲ", "拍下你的封面（同一天）", "錄音完成後，在攝影棚拍攝 9:16 直式封面影片。深度專訪方案，總監會像名人專訪一樣訪問你的故事。"],
-    ["Ⅳ", "收到你的雜誌", "修音、後製、剪輯完成後，作品會寄到你的信箱。製作期 45 天起。"],
+    ["Ⅳ", "收到你的雜誌", "修音、後製、剪輯完成後，作品會寄到你的信箱。製作期 45 天起，實際交件日期以雙方協定為主。"],
   ];
   const FAQ = [
     ["我不太會唱歌，可以嗎？", "當然可以！我們的客人幾乎都是素人。錄音當天，老師會依你的音域調整 Key，現場一句一句帶你唱，後製也會專業修音。你只要帶著想唱的心情來就好。"],
@@ -39,7 +41,7 @@
   ];
 
   $("#crate").innerHTML = WORKS.map((w, i) => `
-    <div class="rec" data-i="${i}">
+    <div class="rec" data-i="${i}" style="--vc:${w.vc}">
       <div class="vinyl"><i></i></div>
       <div class="sleeve">
         <div class="reel-ph"><i class="logo"></i><span>${esc(w.name)}</span></div>
@@ -481,6 +483,23 @@
   const closeModal = (m) => (m.hidden = true);
   $$("[data-open-contract]").forEach((b) => b.addEventListener("click", () => { openModal(cModal); requestAnimationFrame(atBottom); }));
   $$("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.closest(".modal"))));
+  /* 方案範例影片 */
+  const SAMPLES = { "jng-001": "封面人物", "jng-018": "封面人物＋深度專訪" };
+  const sv = $("#sampleVideo");
+  function openSample(id) {
+    const w = WORKS.find((x) => x.id === id);
+    $("#sampleTitle").textContent = `範例影片｜${SAMPLES[id]}`;
+    $("#sampleNote").textContent = `此為範例影片：${w.name} 翻唱《${w.song}》。實際作品依你的歌曲與故事製作。`;
+    sv.poster = `videos/${id}.jpg`; sv.src = `videos/${id}.mp4`;
+    recs.forEach((r) => { const v = vid(r); if (v && v.isConnected) v.pause(); });
+    openModal($("#sampleModal")); sv.play().catch(() => {});
+  }
+  $$("[data-sample]").forEach((el) => {
+    el.addEventListener("click", () => openSample(el.dataset.sample));
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSample(el.dataset.sample); } });
+  });
+  $("#sampleModal [data-close]").addEventListener("click", () => { sv.pause(); sv.removeAttribute("src"); sv.load(); });
+
   let giftTimer;
   const giftTarget = new Date(Date.now() + ((2 * 24 + 14) * 3600 + 37 * 60 + 8) * 1000);
   const tickGift = () => {
