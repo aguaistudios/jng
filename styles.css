@@ -625,3 +625,31 @@ button{font-family:inherit}
 .sleeve .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sleeve video{position:relative;opacity:0;transition:opacity .5s}
 .rec.ready .sleeve video{opacity:1}
+
+/* v14：明細常駐 */
+.flow-total{cursor:default}
+.flow-detail{margin-bottom:8px;padding:8px 12px;font-size:12.5px;line-height:1.5;max-height:26vh}
+.flow-detail div{padding:2px 0}
+.flow-detail .sub{margin-top:3px;padding-top:5px}
+
+/* v14：07 我們是誰（合併） */
+.team h2{margin-top:6px}
+.team-lede{text-align:center;margin:16px auto 0;max-width:32em;font:500 16px/1.9 var(--serif);color:var(--ink-2);letter-spacing:.06em}
+.credits{margin:40px auto 0;max-width:860px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.cr{padding:26px 4px;text-align:center;border-top:1px solid var(--line)}
+.cr:first-child{border-top:0}
+.cr-k{margin:0;font:italic 500 14px var(--latin);letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
+.cr h3{margin:6px 0 0;font-size:14px;font-family:var(--sans);font-weight:700;letter-spacing:.24em;color:var(--ink-2)}
+.cr-names{margin:14px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;font:800 clamp(21px,5.4vw,30px)/1.5 var(--serif);letter-spacing:.08em;color:var(--ink)}
+.cr-names span{white-space:nowrap}
+.cr-names span+span::before{content:"／";margin:0 .35em;font-weight:300;color:var(--red);opacity:.7}
+.cr-names.latin{font:600 clamp(21px,5.2vw,30px)/1.5 var(--latin);letter-spacing:.08em}
+.cr-hl{background:var(--red);color:#fff;margin:0 -24px;padding:30px 24px;border-top:0}
+.cr-hl+.cr{border-top:0}
+.cr-hl .cr-k{color:#f3c9cc}.cr-hl h3{color:#fff}.cr-hl .cr-names{color:#fff}.cr-hl .cr-names span+span::before{color:#fff}
+.team-pts{list-style:none;margin:34px auto 0;padding:0;max-width:860px;display:grid;gap:14px}
+.team-pts li{display:flex;flex-direction:column;align-items:center;text-align:center}
+.team-pts b{font:700 17px var(--serif);letter-spacing:.08em}
+.team-pts span{font-size:13.5px;color:var(--ink-2)}
+@media(min-width:900px){.cr-hl{margin:0}.team-pts{grid-template-columns:repeat(3,1fr)}.team-pts li+li{border-left:1px solid var(--line)}}
+@media(max-width:899px){.cr-names{gap:4px .9em}.cr-names span+span::before{display:none}}

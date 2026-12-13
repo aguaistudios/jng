@@ -164,32 +164,32 @@
 <section class="band team" id="team">
   <div class="wrap">
     <div class="sec-head"><span class="no">07</span><span class="sec-name"><b>我們是誰</b><i>The Team</i></span></div>
-    <h2>由藝人「阿怪」總監親自帶領，<br>雙品牌的完美結合</h2>
-    <div class="team-grid">
-      <article class="brand">
-        <p class="brand-k">Music</p>
-        <h3 class="brand-name">見怪不怪音樂</h3>
-        <p class="brand-role">客製化歌曲</p>
-        <p class="brand-line">為無數素人完成了人生的客製化歌曲，實現音樂夢想。</p>
-        <ul>
-          <li><b>客製化歌曲設計</b><span>依據個人喜好量身打造</span></li>
-          <li><b>專業引導與陪伴</b><span>全程顧問專業陪跑，零經驗也能輕鬆完成</span></li>
-          <li><b>個人化故事轉為音樂</b><span>將你的故事打造為流行音樂</span></li>
-        </ul>
-      </article>
-      <div class="team-x" aria-hidden="true">×</div>
-      <article class="brand">
-        <p class="brand-k">Cover</p>
-        <div class="brand-logo logo" role="img" aria-label="JINGLE"></div>
-        <p class="brand-role">藝人指定合作翻唱品牌</p>
-        <p class="brand-line">打造歌曲的二次生命。</p>
-        <ul>
-          <li><b>唱片等級音樂製作</b><span>藝人等級編曲與錄音</span></li>
-          <li><b>頂尖影像團隊</b><span>頂級商業等級影像製作能力</span></li>
-          <li><b>藝人等級製作規格</b><span>無數藝人合作經驗，打造高規作品</span></li>
-        </ul>
-      </article>
+    <h2>由藝人「阿怪」總監親自帶領</h2>
+    <p class="team-lede">2018 年創立〈見怪影像〉，帶領團隊為藝人與品牌拍攝 MV。<br>現在，同一個團隊為你打造封面。</p>
+
+    <div class="credits">
+      <div class="cr">
+        <p class="cr-k">MV Directed</p>
+        <h3>藝人 MV 合作</h3>
+        <p class="cr-names"><span>楊丞琳</span><span>徐若瑄</span><span>鬼鬼</span><span>Lulu</span><span>李千娜</span><span>旺福樂團</span></p>
+      </div>
+      <div class="cr cr-hl">
+        <p class="cr-k">JINGLE Cover</p>
+        <h3>JINGLE 封面人物合作藝人</h3>
+        <p class="cr-names"><span>梁文音</span><span>曾沛慈</span><span>Lara 梁心頤</span><span>陶晶瑩</span><span>王淨</span></p>
+      </div>
+      <div class="cr">
+        <p class="cr-k">Brands</p>
+        <h3>品牌商業合作</h3>
+        <p class="cr-names latin"><span>UNIQLO</span><span>Johnnie Walker</span><span>Swatch</span></p>
+      </div>
     </div>
+
+    <ul class="team-pts">
+      <li><b>唱片等級音樂製作</b><span>藝人等級編曲與錄音</span></li>
+      <li><b>頂尖影像團隊</b><span>商業等級影像製作能力</span></li>
+      <li><b>專業引導與陪伴</b><span>零經驗也能輕鬆完成</span></li>
+    </ul>
   </div>
 </section>
 
@@ -391,11 +391,11 @@
 
   <div class="flow-foot">
     <button type="button" class="flow-err" id="flowErr" hidden></button>
-    <div class="flow-detail" id="flowDetail" hidden></div>
-    <button type="button" class="flow-total" id="totalBtn" aria-expanded="false" aria-controls="flowDetail">
-      <small><span id="totalLabel">目前金額</span><span class="detail-tg">明細</span></small>
+    <div class="flow-detail" id="flowDetail" aria-live="polite"></div>
+    <div class="flow-total" id="totalBtn">
+      <small><span id="totalLabel">目前金額</span></small>
       <span class="tot-wrap"><i class="delta" id="delta" aria-live="polite"></i><b id="totalNow">NT$0</b></span>
-    </button>
+    </div>
     <div class="flow-btns">
       <button type="button" class="btn btn-line" id="prevBtn">上一步</button>
       <button type="button" class="btn btn-red" id="nextBtn">下一步</button>

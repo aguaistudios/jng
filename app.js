@@ -343,13 +343,10 @@
     lastTotal = r.total;
     $("#flowDetail").innerHTML = r.lines.length ? r.lines.map(([n, p]) => `<div><span>${esc(n)}</span><span>${money(p)}</span></div>`).join("")
       + (r.isDeposit ? `<div class="sub"><span>本次付訂金／錄音當天付尾款</span><span>${money(r.deposit)}／${money(r.tail)}</span></div>` : `<div class="sub"><span>美肌救星（一次付清贈送）</span><span>$0</span></div>`)
-      + `<div class="sum"><span>訂單總額</span><span>${money(r.total)}</span></div>` : "<div><span>尚未選擇方案</span></div>";
+ : "<div><span>尚未選擇方案</span></div>";
     if (step === 5) { renderReceipt(); renderAdjust(); }
   }
   let lastTotal = null, deltaT;
-  $("#totalBtn").addEventListener("click", () => {
-    const d = $("#flowDetail"), open = d.hidden; d.hidden = !open; $("#totalBtn").setAttribute("aria-expanded", open);
-  });
 
   /* ========== 步驟 5：調整項目＋加購推薦 ========== */
   const ADJ = [
