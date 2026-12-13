@@ -43,7 +43,7 @@
       <div class="vinyl"><i></i></div>
       <div class="sleeve">
         <div class="reel-ph"><i class="logo"></i><span>${esc(w.name)}</span></div>
-        <video muted loop playsinline preload="metadata" src="videos/${w.id}.mp4"></video>
+        <video muted loop playsinline preload="metadata" poster="videos/${w.id}.jpg" src="videos/${w.id}.mp4"></video>
         <span class="sound" hidden>點一下開聲音</span>
       </div>
     </div>`).join("");
