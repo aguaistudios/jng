@@ -1,0 +1,588 @@
+{
+  const C = window.JNG_CONFIG;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const money = (n) => "NT$" + n.toLocaleString("en-US");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const form = $("#orderForm");
+
+  /* ========== 內容資料 ========== */
+  const WORKS = [
+    // note：一句話介紹客戶與這首歌的關係
+    { id: "jng-018", name: "張力文", song: "查某囡仔", note: "謝謝我的偶像，讓我找到生活的力量。" },
+    { id: "jng-016", name: "MILI", song: "我不需要每一個人都愛我", note: "離婚不代表你是失敗者。" },
+    { id: "jng-004", name: "丁衣凡", song: "Forever Young", note: "當歌手，是年輕時的夢想；這首歌，讓夢回到當年。" },
+    { id: "jng-001", name: "凱薩琳", song: "當你", note: "當了媽媽，喜歡唱歌的那顆心，一直都在。" },
+  ];
+  const QUOTES = [
+    { name: "丁衣凡", song: "Forever Young", title: "完全就是我要的感覺！", text: "歌手一直是人生的夢想，雖然礙於現實無法實現，但謝謝見怪的服務，讓我夢回了當年，收到成品也覺得好精緻、好感動。" },
+    { name: "凱薩琳", song: "當你", title: "快速又專業！大推！", text: "雖然已經當媽媽，但喜歡的事情還是存在心中，透過很短的時間和合理的價格，製作了專屬的作品，放在IG上就讓我覺得很滿足了！謝謝見怪與JINGLE！" },
+    { name: "HENRY", song: "普通朋友", title: "想不到有這種效果！", text: "第一次嘗試這種專業的錄音體驗，蠻特別的，看到成果也覺得質感真的很好。很推薦給想要經營自媒體的朋友。" },
+  ];
+  const CHAPTERS = [
+    ["Ⅰ", "選一首歌", "選一首對你有意義的歌，告訴我們想唱給誰。編曲會貼近原曲，並依你的音域調整 Key。"],
+    ["Ⅱ", "錄音室的兩小時", "老師在現場一句一句帶你唱，不需要很會唱，只要帶著想唱的心情來。"],
+    ["Ⅲ", "拍下你的封面（同一天）", "錄音完成後，在攝影棚拍攝 9:16 直式封面影片。深度專訪方案，總監會像名人專訪一樣訪問你的故事。"],
+    ["Ⅳ", "收到你的雜誌", "修音、後製、剪輯完成後，作品會寄到你的信箱。製作期 45 天起。"],
+  ];
+  const FAQ = [
+    ["我不太會唱歌，可以嗎？", "當然可以！我們的客人幾乎都是素人。錄音當天，老師會依你的音域調整 Key，現場一句一句帶你唱，後製也會專業修音。你只要帶著想唱的心情來就好。"],
+    ["從下單到收到作品，需要多久？", "每件作品都用心製作，製作期 45 天起，實際時程會依檔期與你確認。有急件需求，請先聯繫我們確認檔期。"],
+    ["錄音當天要準備什麼？要錄多久？", "請先把副歌旋律和歌詞聽熟、唱熟（現場可以看歌詞）。因為要拍封面影片，建議特別打扮，穿明亮色系，避免全黑。錄音加拍攝約 2 小時，深度專訪方案約 2.5 小時。"],
+    ["可以指定任何歌嗎？", "可以！只要作品不做商業用途，任何歌曲都能選。如果作品會用於商業用途（例如品牌宣傳、廣告、營利活動），請在下單前告訴我們。商業使用需要另外確認版權授權，我們會協助你評估。"],
+    ["歌曲確認後還能換嗎？", "歌曲確認後即無法更換。如需更換，需額外支付重新開案費用。下單前，請先在表單上播放確認，是不是你想要的那首。"],
+    ["可以改期或取消嗎？", "錄音日 14 天前可以申請改期一次。錄音日 14 天內取消，或當天未到且未通知，將收取 $3,800 的費用。詳細規範請見製作同意書。"],
+    ["可以多人一起唱嗎？", "可以！每多一人加購 NT$3,500，適合情侶、家人、朋友一起登上封面。"],
+    ["作品可以公開到社群嗎？", "作品是你的，你可以分享給任何人。請注意：翻唱歌曲公開在社群平台上，可能因版權偵測被靜音或限制。"],
+    ["錄音室在哪裡？", "我們位於台北市捷運圓山站與民權西路站之間。錄音室採預約制，完成預約後會告知詳細地址。"],
+    ["付款方式有哪些？可以分期嗎？", "以信用卡付款為主，可分期 3～6 期。"],
+  ];
+
+  $("#crate").innerHTML = WORKS.map((w, i) => `
+    <div class="rec" data-i="${i}">
+      <div class="vinyl"><i></i></div>
+      <div class="sleeve">
+        <div class="reel-ph"><i class="logo"></i><span>${esc(w.name)}</span></div>
+        <video muted loop playsinline preload="metadata" src="videos/${w.id}.mp4"></video>
+        <span class="sound" hidden>點一下開聲音</span>
+      </div>
+    </div>`).join("");
+  $("#crateDots").innerHTML = WORKS.map((w, i) => `<button type="button" aria-label="${esc(w.name)}" data-dot="${i}"></button>`).join("");
+  $("#quotes").innerHTML = QUOTES.map((q) => `
+    <figure class="voice">
+      <p class="voice-tag">客戶見證</p>
+      <h3>${esc(q.title)}</h3>
+      <blockquote>${esc(q.text)}</blockquote>
+      <figcaption><span class="avatar" aria-hidden="true">${esc(q.name.slice(0, 1))}</span><span><b>${esc(q.name)}</b>封面人物客戶・翻唱《${esc(q.song)}》</span></figcaption>
+    </figure>`).join("");
+  $("#chapters").innerHTML = CHAPTERS.map(([n, t, d]) => `<li><span class="ch-n">${n}</span><h3>${t}</h3><p>${d}</p></li>`).join("");
+  $("#faqList").innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+
+  /* ========== 作品唱片架 ========== */
+  const crate = $("#crate"), recs = $$(".rec", crate), N = recs.length;
+  let cur = 0, crateSeen = false;
+  const vid = (r) => r.querySelector("video");
+  recs.forEach((r) => {
+    const v = vid(r), snd = r.querySelector(".sound");
+    v.addEventListener("loadeddata", () => { r.querySelector(".reel-ph")?.remove(); snd.hidden = false; }, { once: true });
+    v.addEventListener("error", () => v.remove(), { once: true });
+  });
+  function setCrate(i) {
+    cur = (i + N) % N;
+    recs.forEach((r, k) => {
+      let d = k - cur;
+      if (d > N / 2) d -= N;
+      if (d < -N / 2) d += N;
+      const a = Math.abs(d), sg = Math.sign(d);
+      r.style.transform = d === 0 ? "translateX(-14%) translateZ(60px)"
+        : `translateX(${d * 62 - 14}%) translateZ(${-a * 200}px) rotateY(${-sg * 48}deg)`;
+      r.style.opacity = a > 1 ? 0 : 1;
+      r.style.zIndex = 10 - a;
+      r.classList.toggle("on", d === 0);
+      r.setAttribute("aria-hidden", a > 1);
+      const v = vid(r);
+      if (v && v.isConnected) {
+        if (d === 0 && crateSeen) v.play().catch(() => {});
+        else { v.pause(); v.muted = true; const s = r.querySelector(".sound"); if (s) s.textContent = "點一下開聲音"; }
+      }
+    });
+    const w = WORKS[cur];
+    $("#crateInfo").innerHTML = `<p class="ci-no">${String(cur + 1).padStart(2, "0")} / ${String(N).padStart(2, "0")}</p>
+      <h3>${esc(w.name)}</h3><p class="ci-song">翻唱《${esc(w.song)}》</p><p class="ci-note">${esc(w.note)}</p>`;
+    $$("[data-dot]").forEach((b, k) => b.classList.toggle("on", k === cur));
+  }
+  function toggleSound(r) {
+    const v = vid(r); if (!v || !v.isConnected) return;
+    v.muted = !v.muted;
+    r.querySelector(".sound").textContent = v.muted ? "點一下開聲音" : "播放中";
+    if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); }
+  }
+  let downX = null, swiped = false;
+  crate.addEventListener("pointerdown", (e) => { downX = e.clientX; swiped = false; });
+  crate.addEventListener("pointerup", (e) => {
+    if (downX === null) return;
+    const dx = e.clientX - downX; downX = null;
+    if (Math.abs(dx) > 40) { swiped = true; setCrate(cur + (dx < 0 ? 1 : -1)); }
+  });
+  crate.addEventListener("click", (e) => {
+    if (swiped) return;
+    const r = e.target.closest(".rec"); if (!r) return;
+    const k = +r.dataset.i;
+    k === cur ? toggleSound(r) : setCrate(k);
+  });
+  crate.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); setCrate(cur + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); setCrate(cur - 1); }
+  });
+  $$("[data-crate]").forEach((b) => b.addEventListener("click", () => setCrate(cur + +b.dataset.crate)));
+  $$("[data-dot]").forEach((b) => b.addEventListener("click", () => setCrate(+b.dataset.dot)));
+  const crateIO = new IntersectionObserver((ents) => ents.forEach((e) => {
+    crateSeen = e.isIntersecting;
+    const v = vid(recs[cur]);
+    if (v && v.isConnected) crateSeen ? v.play().catch(() => {}) : v.pause();
+  }), { threshold: 0.4 });
+  crateIO.observe(crate);
+  setCrate(0);
+
+  /* ========== 手機底部按鈕 ========== */
+  const floatCta = $("#floatCta"), seen = new Set();
+  const floatIO = new IntersectionObserver((ents) => {
+    ents.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+    floatCta.classList.toggle("hide", seen.size > 0);
+  });
+  floatIO.observe($(".cover")); floatIO.observe($("#entry")); floatIO.observe($(".foot"));
+
+  /* ========== 下單通道 ========== */
+  const flow = $("#flow"), TOTAL_STEPS = 5;
+  let step = 1;
+  const openFlow = (plan) => {
+    if (plan) $$("input[name=plan]").find((r) => r.value === plan).checked = true;
+    flow.hidden = false; document.body.style.overflow = "hidden";
+    goStep(step); update();
+  };
+  const closeFlow = () => { flow.hidden = true; document.body.style.overflow = ""; };
+  $$("[data-open-order]").forEach((b) => b.addEventListener("click", () => openFlow(b.dataset.openOrder)));
+  $("#flowClose").addEventListener("click", closeFlow);
+
+  function goStep(n) {
+    step = n;
+    $$(".step").forEach((s) => (s.hidden = +s.dataset.step !== n));
+    $("#flowCount").textContent = `${n} / ${TOTAL_STEPS}`;
+    $("#flowBar").style.width = (n / TOTAL_STEPS) * 100 + "%";
+    $("#prevBtn").textContent = n === 1 ? "返回" : "上一步";
+    $("#nextBtn").textContent = n === TOTAL_STEPS ? (C.BACKEND_URL ? "確認送出，前往付款" : "確認送出訂單") : "下一步";
+    $("#flowErr").hidden = true;
+    form.scrollTop = 0;
+    if (n === 5) { renderReceipt(); renderAdjust(); requestAnimationFrame(sizeCanvas); }
+  }
+  let errTarget = null;
+  $("#flowErr").addEventListener("click", () => errTarget?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  $("#prevBtn").addEventListener("click", () => (step === 1 ? closeFlow() : goStep(step - 1)));
+  $("#nextBtn").addEventListener("click", () => {
+    const bad = validateStep(step);
+    const err = $("#flowErr");
+    if (bad.msg) {
+      err.hidden = false; err.textContent = "⚠ " + bad.msg; errTarget = bad.el;
+      err.classList.remove("shake"); void err.offsetWidth; err.classList.add("shake");
+      bad.el?.scrollIntoView({ behavior: "smooth", block: "center" }); return;
+    }
+    if (step < TOTAL_STEPS) goStep(step + 1); else submit();
+  });
+
+  /* ========== 選歌 ========== */
+  const q = $("#songQuery"), results = $("#songResults"), picked = $("#songPicked"), searchBox = $(".song-search");
+  const ytId = (s) => (String(s).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
+  const decode = (s) => { const t = document.createElement("textarea"); t.innerHTML = s; return t.value; };
+  let timer, activeIdx = -1, items = [];
+  $("#songHint").textContent = C.YT_API_KEY ? "輸入後會自動搜尋，選好可以直接播放確認" : "請貼上 YouTube 影片連結，選好可以直接播放確認";
+
+  async function fetchTitle(id) {
+    const url = "https://www.youtube.com/watch?v=" + id;
+    try {
+      if (C.YT_API_KEY) {
+        const d = await (await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${id}&key=${C.YT_API_KEY}`)).json();
+        return d.items?.[0]?.snippet?.title || "";
+      }
+      const d = await (await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url))).json();
+      return d.title || "";
+    } catch { return ""; }
+  }
+  function pickSong(id, title) {
+    const url = "https://www.youtube.com/watch?v=" + id;
+    form.songUrl.value = url;
+    form.songTitle.value = title || "";
+    results.hidden = true; q.value = ""; searchBox.hidden = true; picked.hidden = false;
+    picked.innerHTML = `<iframe class="yt" src="https://www.youtube.com/embed/${id}" title="試聽" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <div class="song-meta"><span class="song-ok">已選擇</span><b id="songName">${esc(title || "讀取歌名中…")}</b>
+        <span class="song-acts"><a href="${url}" target="_blank" rel="noopener">播放不了？到 YouTube 確認</a><button type="button" class="linklike" id="songChange">換一首</button></span></div>`;
+    $("#songChange").addEventListener("click", () => {
+      picked.hidden = true; picked.innerHTML = ""; form.songUrl.value = ""; form.songTitle.value = ""; searchBox.hidden = false; q.focus();
+    });
+    if (!title) fetchTitle(id).then((t) => {
+      if (form.songUrl.value !== url) return;
+      form.songTitle.value = t;
+      const n = $("#songName"); if (n) n.textContent = t || "已收到影片連結（歌名會由我們確認）";
+    });
+    clearInvalid($("#songField"));
+  }
+  function renderResults(list) {
+    items = list; activeIdx = -1;
+    results.innerHTML = list.length ? list.map((it, i) => `<li data-i="${i}"><img src="${esc(it.thumb)}" alt="" loading="lazy"><div>${esc(it.title)}<small>${esc(it.channel)}</small></div></li>`).join("")
+      : `<li>找不到結果，換個關鍵字，或直接貼上 YouTube 連結</li>`;
+    results.hidden = false;
+  }
+  async function search(term) {
+    try {
+      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=6&regionCode=TW&q=${encodeURIComponent(term)}&key=${C.YT_API_KEY}`;
+      const d = await (await fetch(url)).json();
+      if (d.error) throw d.error;
+      renderResults((d.items || []).map((it) => ({ id: it.id.videoId, title: decode(it.snippet.title), channel: decode(it.snippet.channelTitle), thumb: it.snippet.thumbnails.medium.url })));
+    } catch { results.innerHTML = `<li>搜尋暫時無法使用，請直接貼上 YouTube 影片連結</li>`; results.hidden = false; }
+  }
+  q.addEventListener("input", () => {
+    const v = q.value.trim(); clearTimeout(timer);
+    const id = ytId(v); if (id) return pickSong(id, "");
+    if (v.length < 2) { results.hidden = true; return; }
+    if (!C.YT_API_KEY) {
+      results.innerHTML = `<li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(v)}" target="_blank" rel="noopener">到 YouTube 搜尋「${esc(v)}」，複製影片連結後貼回這裡 ↗</a></li>`;
+      results.hidden = false; return;
+    }
+    timer = setTimeout(() => search(v), 600);
+  });
+  results.addEventListener("click", (e) => { const li = e.target.closest("li[data-i]"); if (li) { const it = items[+li.dataset.i]; pickSong(it.id, it.title); } });
+  q.addEventListener("keydown", (e) => {
+    const lis = $$("li[data-i]", results); if (!lis.length || results.hidden) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); activeIdx = (activeIdx + (e.key === "ArrowDown" ? 1 : -1) + lis.length) % lis.length;
+      lis.forEach((l, i) => l.classList.toggle("active", i === activeIdx));
+    } else if (e.key === "Enter" && activeIdx >= 0) { e.preventDefault(); lis[activeIdx].click(); }
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".song-search")) results.hidden = true; });
+
+  /* ========== 合唱人數 ========== */
+  $$("[data-step-btn]").forEach((b) => b.addEventListener("click", () => {
+    form.chorus.value = Math.max(1, Math.min(6, (+form.chorus.value || 0) + +b.dataset.stepBtn)); update();
+  }));
+
+  /* ========== 日期與急件 ========== */
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const tmr = new Date(today); tmr.setDate(today.getDate() + 1);
+  const calEl = $("#cal"), WD = "日一二三四五六";
+  let calY = today.getFullYear(), calM = today.getMonth();
+  const dayDiff = (d) => Math.round((d - today) / 86400000);
+  function renderCal() {
+    const first = new Date(calY, calM, 1), n = new Date(calY, calM + 1, 0).getDate(), sel = form.wantDate.value;
+    const atStart = calY === today.getFullYear() && calM === today.getMonth();
+    let cells = "";
+    for (let i = 0; i < first.getDay(); i++) cells += "<span></span>";
+    for (let d = 1; d <= n; d++) {
+      const dt = new Date(calY, calM, d), v = ymd(dt), diff = dayDiff(dt);
+      const cls = diff < 1 ? "off" : diff < C.NORMAL_DAYS ? "rush" : "ok";
+      cells += `<button type="button" class="${cls}${v === sel ? " sel" : ""}" data-d="${v}" ${diff < 1 ? "disabled" : ""} aria-label="${calM + 1}月${d}日${cls === "rush" ? "（急件）" : ""}">${d}</button>`;
+    }
+    calEl.innerHTML = `<div class="cal-head"><button type="button" data-cal="-1" aria-label="上個月" ${atStart ? "disabled" : ""}>‹</button>
+        <b>${calY} 年 ${calM + 1} 月</b><button type="button" data-cal="1" aria-label="下個月">›</button></div>
+      <div class="cal-grid">${[...WD].map((w) => `<i>${w}</i>`).join("")}${cells}</div>
+      <p class="cal-sel">${sel ? (() => { const [y, m, d] = sel.split("-").map(Number); return `已選擇：${y} 年 ${m} 月 ${d} 日（週${WD[new Date(y, m - 1, d).getDay()]}）`; })() : "請點選日期"}</p>`;
+  }
+  calEl.addEventListener("click", (e) => {
+    const nav = e.target.closest("[data-cal]");
+    if (nav) { calM += +nav.dataset.cal; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } renderCal(); return; }
+    const b = e.target.closest("button[data-d]"); if (!b || b.disabled) return;
+    form.wantDate.value = b.dataset.d; clearInvalid(calEl); $("#flowErr").hidden = true;
+    renderCal(); update();
+  });
+  renderCal();
+  let rushTier = null;
+  function checkRush() {
+    const box = $("#rushBox"); rushTier = null;
+    if (!form.wantDate.value) { box.hidden = true; return; }
+    const [y, m, d] = form.wantDate.value.split("-").map(Number);
+    const days = Math.round((new Date(y, m - 1, d) - today) / 86400000);
+    if (days < 1) { box.hidden = true; return; }
+    box.hidden = false;
+    if (days >= C.NORMAL_DAYS) { box.className = "rush ok"; box.textContent = `正常件（距今 ${days} 天）`; return; }
+    rushTier = C.RUSH.find((t) => days <= t.maxDays);
+    box.className = "rush warn";
+    box.innerHTML = `<b>${rushTier.label}</b>（距今 ${days} 天），加急費用 <b>＋${rushTier.fee.toLocaleString()}</b><br>急件需先聯繫我們確認檔期，無法直接線上下單。<br>
+      <a class="btn btn-red" href="${C.LINE_URL}" target="_blank" rel="noopener">聯繫我們確認急件</a>`;
+  }
+
+  /* ========== 金額 ========== */
+  function calc() {
+    const planKey = (form.querySelector("input[name=plan]:checked") || {}).value;
+    const plan = C.PLANS[planKey], lines = [];
+    let total = 0;
+    const add = (n, p) => { lines.push([n, p]); total += p; };
+    if (plan) add(plan.name, plan.price);
+    if (form.extended.checked) add("加長版（3:00 完整音樂檔）", C.ADDONS.extended.price);
+    const ch = form.chorusOn.checked ? Math.max(1, +form.chorus.value || 1) : 0;
+    if (ch) add(`多人合唱 × ${ch} 人`, ch * C.ADDONS.chorus.price);
+    if (form.gift.checked) add("倒數禮物頁", C.ADDONS.gift.price);
+    if (form.dayType.value === "週末") add("週末錄音", C.ADDONS.weekend.price);
+    const isDeposit = form.payType.value === "deposit", tail = plan ? plan.tail : 0;
+    return { plan, planKey, lines, total, isDeposit, tail, deposit: total - tail };
+  }
+  function update() {
+    const r = calc();
+    $("#storyField").hidden = r.planKey !== "story";
+    $("#forWhoOtherF").hidden = form.forWho.value !== "其他";
+    const on = form.chorusOn.checked;
+    $("#chorusExtra").hidden = !on;
+    if (on && !(+form.chorus.value)) form.chorus.value = 1;
+    if (!on) form.chorus.value = 0;
+    $("#depositEm").textContent = r.plan ? `訂金 ${money(r.deposit)}，尾款 ${money(r.tail)}` : "";
+    checkRush();
+    $("#totalLabel").textContent = r.isDeposit && r.plan ? `訂單總額 ${money(r.total)}｜本次付訂金` : "訂單總額";
+    $("#totalNow").textContent = money(r.isDeposit && r.plan ? r.deposit : r.total);
+    if (lastTotal && r.total !== lastTotal) {
+      const d = r.total - lastTotal, el = $("#delta");
+      el.textContent = (d > 0 ? "＋" : "－") + Math.abs(d).toLocaleString("en-US");
+      el.className = "delta show " + (d > 0 ? "inc" : "dec");
+      clearTimeout(deltaT); deltaT = setTimeout(() => (el.className = "delta"), 1800);
+    }
+    lastTotal = r.total;
+    $("#flowDetail").innerHTML = r.lines.length ? r.lines.map(([n, p]) => `<div><span>${esc(n)}</span><span>${money(p)}</span></div>`).join("")
+      + (r.isDeposit ? `<div class="sub"><span>本次付訂金／錄音當天付尾款</span><span>${money(r.deposit)}／${money(r.tail)}</span></div>` : `<div class="sub"><span>美肌救星（一次付清贈送）</span><span>$0</span></div>`)
+      + `<div class="sum"><span>訂單總額</span><span>${money(r.total)}</span></div>` : "<div><span>尚未選擇方案</span></div>";
+    if (step === 5) { renderReceipt(); renderAdjust(); }
+  }
+  let lastTotal = null, deltaT;
+  $("#totalBtn").addEventListener("click", () => {
+    const d = $("#flowDetail"), open = d.hidden; d.hidden = !open; $("#totalBtn").setAttribute("aria-expanded", open);
+  });
+
+  /* ========== 步驟 5：調整項目＋加購推薦 ========== */
+  const ADJ = [
+    { k: "extended", name: "加長版", price: () => C.ADDONS.extended.price, pitch: "把整首歌完整留下來：音樂檔改為 3 分鐘完整版，影片維持 60 秒。" },
+    { k: "chorusOn", name: "多人合唱", price: () => C.ADDONS.chorus.price, unit: "／人", pitch: "和重要的人一起入鏡，一起唱這首歌。" },
+    { k: "gift", name: "倒數禮物頁", price: () => C.ADDONS.gift.price, pitch: "送禮更有儀式感：專屬連結，時間到才能打開。" },
+  ];
+  function renderAdjust() {
+    const r = calc(), on = ADJ.filter((a) => form[a.k].checked), off = ADJ.filter((a) => !form[a.k].checked);
+    const plans = Object.entries(C.PLANS).map(([k, p]) => `<button type="button" class="adj-plan${r.planKey === k ? " on" : ""}" data-adj-plan="${k}"><b>${esc(p.name)}</b><span>${money(p.price)}</span></button>`).join("");
+    const chosen = on.map((a) => `<div class="adj-row"><span><b>${a.name}</b>${a.k === "chorusOn" ? `<span class="adj-step"><button type="button" data-adj-ch="-1" aria-label="減少">−</button><em>${form.chorus.value} 人</em><button type="button" data-adj-ch="1" aria-label="增加">＋</button></span>` : ""}</span>
+      <span class="adj-r">${money(a.k === "chorusOn" ? a.price() * (+form.chorus.value || 1) : a.price())}<button type="button" class="linklike" data-adj-toggle="${a.k}">移除</button></span></div>`).join("");
+    const upsell = [
+      ...(r.planKey === "cover" ? [`<div class="up up-plan"><p class="up-tag">升級推薦</p><b>升級為「封面人物＋深度專訪」</b><p>像名人專訪一樣，由總監深度訪談與拍攝，說出你的故事。</p><button type="button" class="btn btn-ghost" data-adj-plan="story">升級，＋${money(C.PLANS.story.price - C.PLANS.cover.price)}</button></div>`] : []),
+      ...off.map((a) => `<div class="up"><p class="up-tag">加購推薦</p><b>${a.name}</b><p>${a.pitch}</p><button type="button" class="btn btn-ghost" data-adj-toggle="${a.k}">加入，＋${money(a.price())}${a.unit || ""}</button></div>`),
+    ].join("");
+    $("#adjust").innerHTML = `<h3 class="sub-h">調整你的封面</h3>
+      <div class="adj-plans">${plans}</div>
+      ${chosen ? `<div class="adj-list"><p class="adj-cap">已加購</p>${chosen}</div>` : ""}
+      ${upsell ? `<div class="ups">${upsell}</div>` : ""}`;
+  }
+  $("#adjust").addEventListener("click", (e) => {
+    const p = e.target.closest("[data-adj-plan]"), t = e.target.closest("[data-adj-toggle]"), c = e.target.closest("[data-adj-ch]");
+    if (p) $$("input[name=plan]").find((x) => x.value === p.dataset.adjPlan).checked = true;
+    else if (t) form[t.dataset.adjToggle].checked = !form[t.dataset.adjToggle].checked;
+    else if (c) form.chorus.value = Math.max(1, Math.min(6, (+form.chorus.value || 1) + +c.dataset.adjCh));
+    else return;
+    update();
+  });
+  form.addEventListener("change", (e) => { update(); clearInvalid(e.target); $("#flowErr").hidden = true; });
+  form.addEventListener("input", (e) => { clearInvalid(e.target); $("#flowErr").hidden = true; });
+  update();
+
+  function renderReceipt() {
+    const r = calc(), fd = new FormData(form);
+    const rows = [
+      ...r.lines.map(([n, p]) => [n, money(p)]),
+      ...(r.isDeposit ? [] : [["美肌救星（一次付清贈送）", "$0"]]),
+      ["歌曲", fd.get("songTitle") || (fd.get("songUrl") ? "已選擇（YouTube 連結）" : "—")],
+      ["唱給誰", (fd.get("forWho") === "其他" ? `其他：${fd.get("forWhoOther")}` : fd.get("forWho")) || "—"],
+      ["希望完成日期", fd.get("wantDate") || "—"],
+      ["付款方式", r.isDeposit ? `訂金 ${money(r.deposit)}，錄音當天付尾款 ${money(r.tail)}` : "一次付清（可分 3～6 期）"],
+    ];
+    $("#receipt").innerHTML = rows.map(([a, b]) => `<div class="r"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("")
+      + `<div class="r tot"><span>訂單總額</span><span>${money(r.total)}</span></div>`;
+  }
+
+  /* ========== 驗證 ========== */
+  const LABEL = { plan: "方案", forWho: "唱給誰", skill: "歌唱程度", public: "作品是否公開", dayType: "希望錄音日", payType: "付款方式" };
+  function mark(el, msg) {
+    const box = el.closest(".f, .check") || el;
+    box.classList.add("need-f");
+    if (!box.querySelector(":scope > .need-msg") && !(box.nextElementSibling?.classList.contains("need-msg"))) {
+      const p = document.createElement("p"); p.className = "need-msg"; p.textContent = msg;
+      box.matches(".f, .check") ? box.append(p) : box.after(p);
+    }
+    return { el: box, msg };
+  }
+  function clearInvalid(el) {
+    if (!el?.closest) return;
+    el.classList.remove("invalid");
+    el.closest(".chips,.opts")?.classList.remove("invalid-group");
+    el.closest(".check")?.classList.remove("invalid");
+    const box = el.closest(".need-f") || el.closest(".chips,.opts");
+    if (box) { box.classList.remove("need-f"); box.querySelector(":scope > .need-msg")?.remove(); if (box.nextElementSibling?.classList.contains("need-msg")) box.nextElementSibling.remove(); }
+  }
+  function needRadio(name) {
+    if (form.querySelector(`input[name=${name}]:checked`)) return null;
+    const g = form.querySelector(`input[name=${name}]`).closest(".chips,.opts"); g.classList.add("invalid-group");
+    return Object.assign(mark(g, `請選擇${LABEL[name]}`), { label: LABEL[name] });
+  }
+  function needText(el, label, test = (v) => v.trim()) {
+    if (test(el.value)) return null; el.classList.add("invalid");
+    return Object.assign(mark(el, el.value.trim() ? `${label}格式不正確` : `請填寫${label}`), { label });
+  }
+  function validateStep(n) {
+    const bad = [];
+    const push = (x) => x && bad.push(x);
+    const flag = (el, label, msg) => { el.classList.add("invalid"); push(Object.assign(mark(el, msg), { label })); };
+    if (n === 1) push(needRadio("plan"));
+    if (n === 2) {
+      push(needRadio("forWho"));
+      if (form.forWho.value === "其他") push(needText(form.forWhoOther, "想唱給誰"));
+      if (!form.songUrl.value) flag($("#songField"), "歌曲", "請選擇歌曲（貼上 YouTube 連結）");
+      push(needRadio("skill"));
+      if (calc().planKey === "story") push(needText(form.story, "歌曲的淵源"));
+    }
+    if (n === 3) {
+      push(needText(form.elements.name, "姓名")); push(needText(form.phone, "電話"));
+      push(needText(form.email, "Email", (v) => /^\S+@\S+\.\S+$/.test(v)));
+      push(needText(form.lineName, "LINE 名稱")); push(needText(form.city, "居住縣市"));
+      push(needRadio("public"));
+    }
+    if (n === 4) {
+      push(needRadio("dayType"));
+      if (!form.wantDate.value) flag(calEl, "希望完成日期", "請在日曆上點選希望完成日期");
+      push(needRadio("payType"));
+      if (rushTier) return { msg: "你選的完成日期屬於急件，請先聯繫我們確認檔期", el: $("#rushBox") };
+    }
+    if (n === 5) {
+      if (!form.agreeContract.checked) flag(form.agreeContract.closest(".check"), "製作同意書", "請先閱讀製作同意書並同意");
+      if (!form.agreeNoRefund.checked) flag(form.agreeNoRefund.closest(".check"), "不退款同意", "請勾選同意");
+      if (!hasInk) flag(cv, "簽名", "請在框內簽名");
+    }
+    return bad.length ? { msg: `請完成：${bad.map((x) => x.label).join("、")}`, el: bad[0].el } : {};
+  }
+
+  /* ========== 同意書 ========== */
+  function renderContract(txt) {
+    const lines = txt.split("\n").map((l) => l.trim());
+    let html = "", titles = 0, open = false, item = false, list = false;
+    const closeList = () => { if (list) { html += "</ul>"; list = false; } };
+    const closeItem = () => { closeList(); if (item) { html += "</div></div>"; item = false; } };
+    const closeSec = () => { closeItem(); if (open) { html += "</section>"; open = false; } };
+    for (const l of lines) {
+      if (!l) continue;
+      if (titles < 3) {
+        html += titles === 0 ? `<div class="c-cover"><p class="c-brand">${esc(l)}</p>` : titles === 1 ? `<h3 class="c-title">${esc(l)}</h3>` : `<p class="c-note">${esc(l)}</p></div>`;
+        titles++; continue;
+      }
+      const sec = l.match(/^【(.+)】$/) || l.match(/^([一二三四五六七八九十]+)、(.+?)[：:]?$/);
+      if (sec) {
+        closeSec();
+        const label = sec[2] ? `<span class="c-no">${sec[1]}</span>${esc(sec[2])}` : esc(sec[1]);
+        html += `<section class="c-sec"><h4>${label}</h4>`; open = true; continue;
+      }
+      if (l.startsWith("◎")) { closeSec(); html += `<div class="c-end">${esc(l.replace(/^◎\s*/, ""))}</div>`; continue; }
+      if (l.startsWith("*")) { if (!list) { html += "<ul>"; list = true; } html += `<li>${esc(l.replace(/^\*\s*/, ""))}</li>`; continue; }
+      const num = l.match(/^(\d+)\.\s*(.*)$/);
+      if (num) { closeItem(); html += `<div class="c-item"><span class="c-n">${num[1]}</span><div><p>${esc(num[2])}</p>`; item = true; continue; }
+      closeList();
+      html += `<p class="c-p">${esc(l)}</p>`;
+    }
+    closeSec();
+    return html;
+  }
+  const cModal = $("#contractModal"), cBody = $("#contractBody"), agreeBtn = $("#agreeBtn");
+  cBody.innerHTML = renderContract(window.JNG_CONTRACT || "");
+  const atBottom = () => {
+    const max = cBody.scrollHeight - cBody.clientHeight;
+    const pct = max > 0 ? Math.min(100, Math.round((cBody.scrollTop / max) * 100)) : 100;
+    $("#cBar").style.width = pct + "%"; $("#cPct").textContent = pct + "%";
+    if (cBody.scrollTop + cBody.clientHeight >= cBody.scrollHeight - 12) { agreeBtn.disabled = false; $("#scrollHint").textContent = "已閱讀完畢"; }
+  };
+  cBody.addEventListener("scroll", atBottom, { passive: true });
+  const openModal = (m) => (m.hidden = false);
+  const closeModal = (m) => (m.hidden = true);
+  $$("[data-open-contract]").forEach((b) => b.addEventListener("click", () => { openModal(cModal); requestAnimationFrame(atBottom); }));
+  $$("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.closest(".modal"))));
+  let giftTimer;
+  const giftTarget = new Date(Date.now() + ((2 * 24 + 14) * 3600 + 37 * 60 + 8) * 1000);
+  const tickGift = () => {
+    const ms = Math.max(0, giftTarget - Date.now()), t = Math.floor(ms / 1000);
+    const parts = [[Math.floor(t / 86400), "天"], [Math.floor(t / 3600) % 24, "時"], [Math.floor(t / 60) % 60, "分"], [t % 60, "秒"]];
+    $("#giftCount").innerHTML = parts.map(([n, u]) => `<span><b>${String(n).padStart(2, "0")}</b>${u}</span>`).join("");
+  };
+  $("#giftDate").textContent = `${giftTarget.getFullYear()}.${String(giftTarget.getMonth() + 1).padStart(2, "0")}.${String(giftTarget.getDate()).padStart(2, "0")} 解鎖`;
+  $$("[data-open-gift]").forEach((b) => b.addEventListener("click", () => {
+    tickGift(); clearInterval(giftTimer); giftTimer = setInterval(tickGift, 1000); openModal($("#giftModal"));
+  }));
+  $("#giftModal [data-close]").addEventListener("click", () => clearInterval(giftTimer));
+
+  agreeBtn.addEventListener("click", () => {
+    const cb = form.agreeContract; cb.disabled = false; cb.checked = true;
+    $("#agreeLabel").textContent = "我已閱讀並同意製作同意書";
+    clearInvalid(cb); closeModal(cModal);
+  });
+
+  /* ========== 簽名 ========== */
+  const cv = $("#sig"), ctx = cv.getContext("2d");
+  let drawing = false, hasInk = false;
+  function sizeCanvas() {
+    const r = cv.getBoundingClientRect(); if (!r.width) return;
+    const dpr = window.devicePixelRatio || 1, data = hasInk ? cv.toDataURL() : null;
+    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    Object.assign(ctx, { lineWidth: 2.4, lineCap: "round", lineJoin: "round", strokeStyle: "#121010" });
+    if (data) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, r.width, r.height); img.src = data; }
+  }
+  window.addEventListener("resize", sizeCanvas);
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener("pointerdown", (e) => { drawing = true; cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(...pos(e)); });
+  cv.addEventListener("pointermove", (e) => { if (drawing) { ctx.lineTo(...pos(e)); ctx.stroke(); hasInk = true; } });
+  ["pointerup", "pointercancel"].forEach((t) => cv.addEventListener(t, () => { drawing = false; if (hasInk) { clearInvalid(cv); $("#flowErr").hidden = true; } }));
+  $("#sigClear").addEventListener("click", () => { ctx.clearRect(0, 0, cv.width, cv.height); hasInk = false; });
+
+  /* ========== 送出 ========== */
+  function orderNo() {
+    const d = new Date();
+    return `JC${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(Math.floor(Math.random() * 1000)).padStart(3, "0")}`;
+  }
+  function buildOrder() {
+    const r = calc(), fd = new FormData(form);
+    return {
+      orderNo: orderNo(), createdAt: new Date().toISOString(),
+      name: fd.get("name"), phone: fd.get("phone"), email: fd.get("email"), lineName: fd.get("lineName"), ig: fd.get("ig"), city: fd.get("city"),
+      plan: r.plan.name, forWho: fd.get("forWho") === "其他" ? `其他：${fd.get("forWhoOther")}` : fd.get("forWho"), songTitle: fd.get("songTitle"), songUrl: fd.get("songUrl"), skill: fd.get("skill"),
+      worry: fd.get("worry"), story: fd.get("story") || "", note: fd.get("note"),
+      extended: form.extended.checked, chorus: form.chorusOn.checked ? Math.max(1, +form.chorus.value || 1) : 0, gift: form.gift.checked,
+      dayType: fd.get("dayType"), wantDate: fd.get("wantDate"),
+      payType: r.isDeposit ? "訂金" : "全額", total: r.total, payNow: r.isDeposit ? r.deposit : r.total, tail: r.isDeposit ? r.tail : 0,
+      beauty: !r.isDeposit, source: fd.getAll("source"), public: fd.get("public"), signature: cv.toDataURL("image/png"),
+    };
+  }
+  function lineText(o) {
+    const adds = [o.extended && "加長版（3:00）", o.chorus && `多人合唱 ${o.chorus} 人`, o.gift && "倒數禮物頁", o.dayType === "週末" && "週末錄音"].filter(Boolean);
+    return [
+      "【JINGLE 封面人物｜訂單資料】", `訂單編號：${o.orderNo}`, `姓名：${o.name}`, `電話：${o.phone}`, `Email：${o.email}`, `LINE 名稱：${o.lineName}`,
+      `方案：${o.plan}`, `加購：${adds.length ? adds.join("、") : "無"}`, `唱給誰：${o.forWho}`, `歌曲：${o.songTitle || "（見連結）"}`, o.songUrl, `歌唱能力：${o.skill}`,
+      `希望錄音日：${o.dayType}`, `希望完成日期：${o.wantDate}`,
+      `付款方式：${o.payType}${o.payType === "訂金" ? `（訂金 ${money(o.payNow)}／尾款 ${money(o.tail)}）` : "（贈美肌救星）"}`,
+      `訂單總額：${money(o.total)}`, o.worry && `最擔心的問題：${o.worry}`, o.story && `故事：${o.story}`, o.note && `備註：${o.note}`,
+    ].filter(Boolean).join("\n");
+  }
+  function submit() {
+    const o = buildOrder();
+    // 第 3、4 階段：送到後台建立訂單 → 藍新付款 → 付款成功後顯示完成畫面
+    showDone(o);
+  }
+  const isDesktop = () => matchMedia("(hover: hover) and (pointer: fine)").matches && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const lineMsgUrl = (text) => C.LINE_ID ? `https://line.me/R/oaMessage/${encodeURIComponent(C.LINE_ID)}/?${encodeURIComponent(text)}` : C.LINE_URL;
+  function qrSvg(url) {
+    if (!window.qrcode) return "";
+    const qr = window.qrcode(0, "M"); qr.addData(url); qr.make();
+    return qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
+  }
+  async function copyText(txt) {
+    try { await navigator.clipboard.writeText(txt); return true; }
+    catch { const rg = document.createRange(); rg.selectNodeContents($("#copyBox")); const s = getSelection(); s.removeAllRanges(); s.addRange(rg); try { return document.execCommand("copy"); } catch { return false; } }
+  }
+  function showDone(o) {
+    const txt = lineText(o), desk = isDesktop();
+    const shortTxt = `你好，我完成了 JINGLE 封面人物預約\n訂單編號：${o.orderNo}\n姓名：${o.name}`;
+    const head = `${C.BACKEND_URL ? "" : `<div class="preview-note">請把訂單傳到官方 LINE，我們確認後會傳送付款連結給你，<b>完成付款才算預約成功</b>。</div>`}
+      <p class="hint center">你的訂單編號</p><p class="done-num">${esc(o.orderNo)}</p>`;
+    const box = `<details class="copy-d"><summary>查看訂單內容</summary><div class="copybox" id="copyBox">${esc(txt)}</div></details>`;
+    $("#doneBody").innerHTML = desk ? `${head}
+      <p class="done-lead">最後一步：用手機加入官方 LINE，<br>我們會與你確認錄音時段。</p>
+      <div class="qr">${qrSvg(lineMsgUrl(shortTxt))}</div>
+      <p class="hint center">打開手機相機或 LINE 掃描 QR Code${C.LINE_ID ? "，會自動帶入你的訂單編號，按送出就完成了" : "，加入好友後傳送你的訂單編號"}</p>
+      ${C.LINE_ID ? `<p class="hint center">也可以在 LINE 搜尋 ID：<b>${esc(C.LINE_ID)}</b></p>` : ""}
+      <p class="hint center">完整訂單內容也已寄到你的 Email</p>${box}`
+    : `${head}
+      <p class="done-lead">最後一步：把訂單傳到官方 LINE，<br>我們會與你確認錄音時段。</p>
+      <button type="button" class="btn btn-red btn-block" id="goLine">${C.LINE_ID ? "開啟 LINE，傳送訂單" : "複製訂單資料，前往 LINE"}</button>
+      <p class="hint center">${C.LINE_ID ? "LINE 會自動帶入訂單內容，按送出就完成了" : "到 LINE 對話框長按「貼上」，按送出就完成了"}</p>${box}`;
+    openModal($("#doneModal"));
+    $("#goLine")?.addEventListener("click", async () => {
+      await copyText(txt);
+      $("#goLine").textContent = "正在開啟 LINE…";
+      setTimeout(() => { location.href = lineMsgUrl(txt); }, 400);
+    });
+  }
+}
