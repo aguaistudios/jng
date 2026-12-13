@@ -20,6 +20,7 @@ window.JNG_CONFIG = {
     extended: { name: "加長版（3:00 完整音樂檔）", price: 6500 },
     chorus: { name: "多人合唱（每人）", price: 3500 },
     gift: { name: "倒數禮物頁", price: 2000 },
+    community: { name: "登上 Jingle 社群", price: 3500 },
     weekend: { name: "週末錄音", price: 1500 },
   },
   // 急件：距離希望完成日的天數（45 天以上為正常件）

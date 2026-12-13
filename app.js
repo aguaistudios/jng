@@ -302,6 +302,7 @@
     const ch = form.chorusOn.checked ? Math.max(1, +form.chorus.value || 1) : 0;
     if (ch) add(`多人合唱 × ${ch} 人`, ch * C.ADDONS.chorus.price);
     if (form.gift.checked) add("倒數禮物頁", C.ADDONS.gift.price);
+    if (form.community.checked) add("登上 Jingle 社群", C.ADDONS.community.price);
     if (form.dayType.value === "週末") add("週末錄音", C.ADDONS.weekend.price);
     const isDeposit = form.payType.value === "deposit", tail = plan ? plan.tail : 0;
     return { plan, planKey, lines, total, isDeposit, tail, deposit: total - tail };
@@ -340,6 +341,7 @@
     { k: "extended", name: "加長版", price: () => C.ADDONS.extended.price, pitch: "把整首歌完整留下來：音樂檔改為 3 分鐘完整版，影片維持 60 秒。" },
     { k: "chorusOn", name: "多人合唱", price: () => C.ADDONS.chorus.price, unit: "／人", pitch: "和重要的人一起入鏡，一起唱這首歌。" },
     { k: "gift", name: "倒數禮物頁", price: () => C.ADDONS.gift.price, pitch: "送禮更有儀式感：專屬連結，時間到才能打開。" },
+    { k: "community", name: "登上 Jingle 社群", price: () => C.ADDONS.community.price, pitch: "與喜愛的藝人一起登上版面吧！" },
   ];
   function renderAdjust() {
     const r = calc(), on = ADJ.filter((a) => form[a.k].checked), off = ADJ.filter((a) => !form[a.k].checked);
@@ -549,14 +551,14 @@
       name: fd.get("name"), phone: fd.get("phone"), email: fd.get("email"), lineName: fd.get("lineName"), ig: fd.get("ig"), city: fd.get("city"),
       plan: r.plan.name, forWho: fd.get("forWho") === "其他" ? `其他：${fd.get("forWhoOther")}` : fd.get("forWho"), songTitle: fd.get("songTitle"), songUrl: fd.get("songUrl"), skill: fd.get("skill"),
       worry: fd.get("worry"), story: fd.get("story") || "", note: fd.get("note"),
-      extended: form.extended.checked, chorus: form.chorusOn.checked ? Math.max(1, +form.chorus.value || 1) : 0, gift: form.gift.checked,
+      extended: form.extended.checked, chorus: form.chorusOn.checked ? Math.max(1, +form.chorus.value || 1) : 0, gift: form.gift.checked, community: form.community.checked,
       dayType: fd.get("dayType"), wantDate: fd.get("wantDate"),
       payType: r.isDeposit ? "訂金" : "全額", total: r.total, payNow: r.isDeposit ? r.deposit : r.total, tail: r.isDeposit ? r.tail : 0,
       beauty: !r.isDeposit, source: fd.getAll("source"), public: fd.get("public"), signature: cv.toDataURL("image/png"),
     };
   }
   function lineText(o) {
-    const adds = [o.extended && "加長版（3:00）", o.chorus && `多人合唱 ${o.chorus} 人`, o.gift && "倒數禮物頁", o.dayType === "週末" && "週末錄音"].filter(Boolean);
+    const adds = [o.extended && "加長版（3:00）", o.chorus && `多人合唱 ${o.chorus} 人`, o.gift && "倒數禮物頁", o.community && "登上 Jingle 社群", o.dayType === "週末" && "週末錄音"].filter(Boolean);
     return [
       "【JINGLE 封面人物｜訂單資料】", `訂單編號：${o.orderNo}`, `姓名：${o.name}`, `電話：${o.phone}`, `Email：${o.email}`, `LINE 名稱：${o.lineName}`,
       `方案：${o.plan}`, `加購：${adds.length ? adds.join("、") : "無"}`, `唱給誰：${o.forWho}`, `歌曲：${o.songTitle || "（見連結）"}`, o.songUrl, `歌唱能力：${o.skill}`,
