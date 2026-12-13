@@ -44,8 +44,8 @@
     <div class="rec" data-i="${i}" style="--vc:${w.vc}">
       <div class="vinyl"><i></i></div>
       <div class="sleeve">
-        <div class="reel-ph"><i class="logo"></i><span>${esc(w.name)}</span></div>
-        <video muted loop playsinline preload="metadata" poster="videos/${w.id}.jpg" src="videos/${w.id}.mp4"></video>
+        <img class="poster" src="videos/${w.id}.jpg" alt="${esc(w.name)}" decoding="async">
+        <video muted loop playsinline preload="none" data-src="videos/${w.id}.mp4"></video>
         <span class="sound" hidden>點一下開聲音</span>
       </div>
     </div>`).join("");
@@ -62,13 +62,21 @@
 
   /* ========== 作品唱片架 ========== */
   const crate = $("#crate"), recs = $$(".rec", crate), N = recs.length;
-  let cur = 0, crateSeen = false;
+  let cur = 0, crateSeen = false, crateNear = false;
   const vid = (r) => r.querySelector("video");
   recs.forEach((r) => {
     const v = vid(r), snd = r.querySelector(".sound");
-    v.addEventListener("loadeddata", () => { r.querySelector(".reel-ph")?.remove(); snd.hidden = false; }, { once: true });
+    v.addEventListener("playing", () => { r.classList.add("ready"); snd.hidden = false; }, { once: true });
     v.addEventListener("error", () => v.remove(), { once: true });
   });
+  // 影片只在需要時才下載：目前這張先載，播放後再預載左右兩張
+  const load = (r, pre) => {
+    const v = vid(r); if (!v || !v.isConnected) return v;
+    if (!v.src) { v.preload = pre; v.src = v.dataset.src; }
+    else if (pre === "auto" && v.preload !== "auto") v.preload = "auto";
+    return v;
+  };
+  const neighbors = () => [recs[(cur + 1) % N], recs[(cur - 1 + N) % N]].forEach((r) => load(r, "metadata"));
   function setCrate(i) {
     cur = (i + N) % N;
     recs.forEach((r, k) => {
@@ -82,9 +90,9 @@
       r.style.zIndex = 10 - a;
       r.classList.toggle("on", d === 0);
       r.setAttribute("aria-hidden", a > 1);
-      const v = vid(r);
-      if (v && v.isConnected) {
-        if (d === 0 && crateSeen) v.play().catch(() => {});
+      const v = d === 0 && crateNear ? load(r, "auto") : vid(r);
+      if (v && v.isConnected && v.src) {
+        if (d === 0 && crateSeen) { v.play().catch(() => {}); v.addEventListener("playing", neighbors, { once: true }); }
         else { v.pause(); v.muted = true; const s = r.querySelector(".sound"); if (s) s.textContent = "點一下開聲音"; }
       }
     });
@@ -118,10 +126,17 @@
   });
   $$("[data-crate]").forEach((b) => b.addEventListener("click", () => setCrate(cur + +b.dataset.crate)));
   $$("[data-dot]").forEach((b) => b.addEventListener("click", () => setCrate(+b.dataset.dot)));
+  // 快滑到作品區前就先開始下載第一支
+  new IntersectionObserver((ents, io) => ents.forEach((e) => {
+    if (!e.isIntersecting) return;
+    crateNear = true; load(recs[cur], "auto"); io.disconnect();
+  }), { rootMargin: "1200px 0px" }).observe(crate);
   const crateIO = new IntersectionObserver((ents) => ents.forEach((e) => {
     crateSeen = e.isIntersecting;
-    const v = vid(recs[cur]);
-    if (v && v.isConnected) crateSeen ? v.play().catch(() => {}) : v.pause();
+    const v = crateSeen ? load(recs[cur], "auto") : vid(recs[cur]);
+    if (v && v.isConnected && v.src) {
+      if (crateSeen) { v.play().catch(() => {}); v.addEventListener("playing", neighbors, { once: true }); } else v.pause();
+    }
   }), { threshold: 0.4 });
   crateIO.observe(crate);
   setCrate(0);
