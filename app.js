@@ -485,12 +485,6 @@
   const closeModal = (m) => (m.hidden = true);
   $$("[data-open-contract]").forEach((b) => b.addEventListener("click", () => { openModal(cModal); requestAnimationFrame(atBottom); }));
   $$("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.closest(".modal"))));
-  /* 製作流程 A/B 切換 */
-  $$("[data-bs]").forEach((b) => b.addEventListener("click", () => {
-    $$("[data-bs]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b); });
-    $$("[data-bs-panel]").forEach((p) => { p.hidden = p.dataset.bsPanel !== b.dataset.bs; });
-  }));
-
   /* 方案範例影片 */
   const SAMPLES = { "jng-001": "封面人物", "jng-018": "封面人物＋深度專訪" };
   const sv = $("#sampleVideo");

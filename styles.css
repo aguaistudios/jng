@@ -567,3 +567,16 @@ button{font-family:inherit}
   .bs-flow h3 i{flex-basis:auto}
   .bs-flow p{font-size:14px}
 }
+
+/* v11 */
+.backstage{text-align:left}
+.backstage .sec-head{color:#f3eee8}
+.backstage h2{text-align:center;margin-top:34px}
+.bs-plan{margin:40px 0 0;text-align:center;font:700 15px/1 var(--sans);letter-spacing:.14em;color:#d7aa5f}
+.bs-plan::before,.bs-plan::after{content:"";display:inline-block;width:24px;height:1px;background:currentColor;vertical-align:middle;margin:0 10px;opacity:.6}
+.bs-flow{margin-top:26px}
+.bs-more{margin:46px auto 0;max-width:520px;text-align:center;border-top:1px solid rgba(215,170,95,.3);padding-top:6px}
+.bs-more .bs-plan{margin-top:34px}
+.bs-more-sub{margin:10px 0 0;font:600 14px var(--serif);color:#cfc5b8;letter-spacing:.1em}
+.bs-end{text-align:center}
+@media(min-width:900px){.bs-flow.plus{grid-template-columns:repeat(3,1fr);max-width:680px}}
