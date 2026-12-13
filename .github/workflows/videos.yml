@@ -21,12 +21,12 @@ jobs:
           while read -r name id; do
             case "$name" in ""|\#*) continue;; esac
             echo "== $name"
-            gdown "$id" -O "raw/$name"
-            ffmpeg -hide_banner -loglevel error -y -i "raw/$name" \
+            gdown -q "$id" -O "raw/$name" < /dev/null
+            ffmpeg -nostdin -hide_banner -loglevel error -y -i "raw/$name" \
               -vf "scale='if(gt(iw,ih),-2,min(720,iw))':'if(gt(iw,ih),min(720,ih),-2)',fps=30" \
               -c:v libx264 -preset slow -crf 27 -maxrate 2200k -bufsize 4400k -pix_fmt yuv420p \
               -c:a aac -b:a 128k -ac 2 -movflags +faststart "videos/$name.mp4"
-            ffmpeg -hide_banner -loglevel error -y -ss 1 -i "videos/$name.mp4" -frames:v 1 -vf "scale=540:-2" -q:v 4 "videos/$name.jpg"
+            ffmpeg -nostdin -hide_banner -loglevel error -y -ss 1 -i "videos/$name.mp4" -frames:v 1 -vf "scale=540:-2" -q:v 4 "videos/$name.jpg"
             ls -la "videos/$name.mp4" "videos/$name.jpg"
           done < videos/sources.txt
       - name: 存回專案
