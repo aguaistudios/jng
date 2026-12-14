@@ -699,3 +699,25 @@ button{font-family:inherit}
 @media(max-width:599px){.plan .plan-cover{grid-row:auto;margin-bottom:0}.plan-foot{margin-top:18px}}
 @media(min-width:600px){.plan{grid-template-rows:auto 1fr}.plan .plan-cover{grid-row:1/3}.plan-foot{grid-column:2;margin-top:-4px}}
 .btn-plan.big{letter-spacing:.06em;white-space:nowrap;font-size:clamp(15px,4.2vw,17px);padding:20px 16px}
+
+/* v16：方案卡重排 */
+.plans .plan{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:28px 22px 26px;position:relative}
+.plans .plan::before{content:"";position:absolute;inset:7px;border:1px solid var(--line);pointer-events:none}
+.plan-head{display:grid;grid-template-columns:112px minmax(0,1fr);gap:20px;align-items:center}
+.plan-head .plan-cover{grid-row:auto;margin:0}
+.plan-head .plan-body{display:block}
+.plans .plan-intro{margin:20px 0 0;font:500 15px/1.85 var(--serif);color:var(--ink-2)}
+.get{margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--ink)}
+.get-h{margin:0;display:flex;justify-content:space-between;align-items:baseline}
+.get-h span{font:700 13px var(--sans);letter-spacing:.24em}
+.get-h b{font:600 40px/1 var(--latin);color:var(--red);font-variant-numeric:lining-nums}
+.get-h small{font:700 13px var(--sans);margin-left:4px;color:var(--ink)}
+.get-base{margin:10px 0 0;font:600 14px var(--serif);color:var(--ink-2);background:var(--paper);padding:8px 12px}
+.get-list{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.get-list li{position:relative;padding:9px 0 9px 24px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.45;letter-spacing:.02em}
+.get-list li::before{content:"";position:absolute;left:2px;top:12px;width:11px;height:6px;border-left:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(-45deg)}
+.get-list.plus li{font-weight:700}
+.get-list.plus li::before{content:"＋";border:0;transform:none;width:auto;height:auto;top:8px;left:0;color:#fff;background:var(--red);font:700 11px/16px var(--sans);width:16px;text-align:center;border-radius:50%}
+.plans .btn-plan{margin-top:24px}
+@media(min-width:600px){.plans .plan{padding:38px 36px 34px}.plan-head{grid-template-columns:150px minmax(0,1fr);gap:28px}}
+@media(min-width:900px){.plans .plan .btn-plan{margin-top:auto}.plans .get{margin-bottom:26px}}
