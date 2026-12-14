@@ -157,6 +157,22 @@
     flow.hidden = false; document.body.style.overflow = "hidden";
     goStep(step); update();
   };
+  /* 方案詳細頁 */
+  const pp = $("#planPage");
+  const openPlanPage = (k) => {
+    $("#ppBody").replaceChildren($(`#tpl-${k}`).content.cloneNode(true));
+    $("#ppTag").textContent = k === "cover" ? "方案 A" : "方案 B";
+    pp.hidden = false; document.body.style.overflow = "hidden"; $("#ppScroll").scrollTop = 0;
+  };
+  const closePlanPage = () => { pp.hidden = true; document.body.style.overflow = ""; };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-plan-page]");
+    if (b) { openPlanPage(b.dataset.planPage); return; }
+    if (e.target.closest("[data-pp-close]")) closePlanPage();
+    const o = e.target.closest("#planPage [data-open-order]");
+    if (o) { closePlanPage(); openFlow(o.dataset.openOrder); }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pp.hidden) closePlanPage(); });
   const closeFlow = () => { flow.hidden = true; document.body.style.overflow = ""; };
   $$("[data-open-order]").forEach((b) => b.addEventListener("click", () => openFlow(b.dataset.openOrder)));
   $("#flowClose").addEventListener("click", closeFlow);
