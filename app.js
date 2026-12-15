@@ -560,8 +560,9 @@
     { yt: "yj24KMMMcPQ", artist: "陶晶瑩", song: "離開我" },
     { yt: "QR0jtJNXiyA", artist: "王淨", song: "如果可以" },
   ];
-  const awCard = (w) => `<button type="button" class="aw" data-yt="${w.yt}" data-yt-title="${esc(w.artist)}｜${esc(w.song)}" data-track="artist_work_play">
-      <span class="aw-img"><img src="https://i.ytimg.com/vi/${w.yt}/hqdefault.jpg" alt="${esc(w.artist)}《${esc(w.song)}》" loading="lazy" decoding="async"><i class="aw-play" aria-hidden="true">▶</i></span>
+  // v：站內影片檔名（videos/v.mp4）。有檔案就用自己的播放器，不經過 YouTube。
+  const awCard = (w) => `<button type="button" class="aw" data-yt="${w.yt}"${w.v ? ` data-v="${w.v}"` : ""} data-yt-title="${esc(w.artist)}｜${esc(w.song)}" data-track="artist_work_play">
+      <span class="aw-img"><img src="${w.v ? `videos/${w.v}.jpg` : `https://i.ytimg.com/vi/${w.yt}/hqdefault.jpg`}" alt="${esc(w.artist)}《${esc(w.song)}》" loading="lazy" decoding="async"><i class="aw-play" aria-hidden="true">▶</i></span>
       <b>${esc(w.artist)}</b><small>${esc(w.song)}</small></button>`;
   // 內容放兩份，做無縫循環滑動；第二份對輔助工具隱藏
   {
@@ -599,7 +600,10 @@
   document.addEventListener("click", (e) => {
     const c = e.target.closest("[data-yt]"); if (!c) return;
     $("#ytTitle").textContent = c.dataset.ytTitle;
-    $("#ytFrame").innerHTML = `<iframe src="https://www.youtube.com/embed/${c.dataset.yt}?autoplay=1&playsinline=1&rel=0" title="${esc(c.dataset.ytTitle)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    const v = c.dataset.v;
+    $("#ytFrame").innerHTML = v
+      ? `<video src="videos/${v}.mp4" poster="videos/${v}.jpg" controls autoplay playsinline preload="auto" controlslist="nodownload"></video>`
+      : `<iframe src="https://www.youtube-nocookie.com/embed/${c.dataset.yt}?autoplay=1&playsinline=1&rel=0&modestbranding=1&fs=0" title="${esc(c.dataset.ytTitle)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     recs.forEach((r) => { const v = vid(r); if (v && v.isConnected) v.pause(); });
     openModal($("#ytModal"));
   });
