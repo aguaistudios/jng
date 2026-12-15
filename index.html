@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Chiron+Sung+HK:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2612150702">
+<link rel="stylesheet" href="styles.css?v=2612150706">
 </head>
 <body>
 
@@ -52,6 +52,7 @@
     <h2>他們都不是歌手</h2>
     <p class="lede">只是想把一首歌，唱給重要的人，或唱給自己。</p>
     <div class="crate" id="crate" tabindex="0" role="region" aria-roledescription="作品唱片架" aria-label="作品影片，可左右切換"></div>
+    <p class="swipe-hint" id="swipeHint" aria-hidden="true"><i class="sw-hand">👆</i><span>左右滑動，看更多人物</span></p>
     <div class="crate-info" id="crateInfo" aria-live="polite"></div>
     <div class="crate-nav">
       <button type="button" aria-label="上一張" data-crate="-1">‹</button>
@@ -88,15 +89,11 @@
     <p class="team-sub">由藝人「阿怪」總監親自帶領</p>
     <p class="team-lede">2018 年創立〈見怪影像〉，帶領團隊為藝人與品牌拍攝 MV。<br>現在，同一個團隊為你打造封面。</p>
 
-    <div class="credits top">
-      <div class="cr cr-hl">
-        <figure class="hl-reel">
-          <video id="hlReel" src="videos/jng-reel.mp4" poster="videos/jng-reel.jpg" muted loop playsinline autoplay preload="auto" aria-label="JINGLE 封面人物藝人集錦"></video>
-          <button type="button" class="hl-big" id="hlBig" aria-label="播放" hidden>▶</button>
-          <button type="button" class="hl-snd" id="hlSnd" data-track="team_reel_sound">🔊 開聲音</button>
-        </figure>
-      </div>
-    </div>
+    <figure class="hl-reel">
+      <video id="hlReel" src="videos/jng-reel.mp4" poster="videos/jng-reel.jpg" muted loop playsinline autoplay preload="auto" aria-label="JINGLE 封面人物藝人集錦"></video>
+      <button type="button" class="hl-big" id="hlBig" aria-label="播放" hidden>▶</button>
+      <button type="button" class="hl-snd" id="hlSnd" data-track="team_reel_sound">🔊 開聲音</button>
+    </figure>
 
     <div class="reel-row" id="artistReel">
       <p class="rr-h"><b>JINGLE × 藝人翻唱</b><span>和藝人同一套製作，就是你會拿到的封面</span></p>
@@ -104,11 +101,6 @@
     </div>
 
     <div class="credits">
-      <div class="cr">
-        <p class="cr-k">MV Directed</p>
-        <h3>藝人 MV 合作</h3>
-        <p class="cr-names"><span>楊丞琳</span><span>徐若瑄</span><span>鬼鬼</span><span>Lulu</span><span>李千娜</span><span>旺福樂團</span></p>
-      </div>
       <div class="cr">
         <p class="cr-k">Brands</p>
         <h3>品牌商業合作</h3>
@@ -572,9 +564,9 @@
   </div>
 </div>
 
-<script src="config.js?v=2612150702"></script>
-<script src="contract.js?v=2612150702"></script>
-<script src="vendor/qrcode.js?v=2612150702"></script>
-<script src="app.js?v=2612150702"></script>
+<script src="config.js?v=2612150706"></script>
+<script src="contract.js?v=2612150706"></script>
+<script src="vendor/qrcode.js?v=2612150706"></script>
+<script src="app.js?v=2612150706"></script>
 </body>
 </html>

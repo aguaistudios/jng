@@ -125,6 +125,9 @@
     if (e.key === "ArrowLeft") { e.preventDefault(); setCrate(cur - 1); }
   });
   $$("[data-crate]").forEach((b) => b.addEventListener("click", () => setCrate(cur + +b.dataset.crate)));
+  // 02 滑動提示：客人第一次操作後收起
+  { const h = $("#swipeHint"), off = () => h && h.classList.add("gone");
+    crate.addEventListener("pointerdown", off, { once: true }); $$("[data-crate]").forEach((b) => b.addEventListener("click", off, { once: true })); }
   $$("[data-dot]").forEach((b) => b.addEventListener("click", () => setCrate(+b.dataset.dot)));
   // 快滑到作品區前就先開始下載第一支
   new IntersectionObserver((ents, io) => ents.forEach((e) => {
@@ -555,7 +558,7 @@
     const v = $("#hlReel"), b = $("#hlSnd"), big = $("#hlBig");
     if (v) {
       const go = () => v.play().then(() => { big.hidden = true; }).catch(() => { big.hidden = false; });
-      new IntersectionObserver((es) => { es[0].isIntersecting ? go() : v.pause(); }, { rootMargin: "200px 0px" }).observe(v);
+      new IntersectionObserver((es) => { es[0].isIntersecting ? go() : v.pause(); }, { rootMargin: "1600px 0px" }).observe(v);
       big.addEventListener("click", () => { v.muted = false; b.textContent = "🔇 關聲音"; go(); });
       b.addEventListener("click", () => {
         const on = v.muted; v.muted = !on;
