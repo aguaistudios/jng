@@ -978,3 +978,8 @@ button{font-family:inherit}
 .hl-next em{display:block;font:italic 400 15px/1.4 "Cormorant Garamond",serif;letter-spacing:.2em;color:#f3c9cc;text-transform:uppercase;margin-bottom:2px}
 @media(prefers-reduced-motion:reduce){.hl-names .tbc i{animation:none;opacity:.7}}
 @media(min-width:900px){.credits.top .cr-hl{grid-template-rows:auto auto auto 1fr;align-content:center}.credits.top .cr-hl .hl-reel{grid-row:1/5}.credits.top .hl-next{margin-top:22px}}
+/* v29：作品卡片回到細長 9:16（左右裁切，人物為主） */
+.aw-img{aspect-ratio:9/16}
+.aw{width:140px}
+@media(min-width:700px){.aw{width:172px}}
+.aw-img img,.aw-img video{object-position:50% 40%}
