@@ -550,6 +550,30 @@
   const closeModal = (m) => (m.hidden = true);
   $$("[data-open-contract]").forEach((b) => b.addEventListener("click", () => { openModal(cModal); requestAnimationFrame(atBottom); }));
   $$("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.closest(".modal"))));
+  /* 06：藝人翻唱作品牆（YouTube） */
+  const ARTIST_WORKS = [
+    { yt: "4p15Qq8IjjU", artist: "李千娜", song: "心花開" },
+    { yt: "6ct1yIUXeqM", artist: "鬼鬼", song: "123木頭人" },
+    { yt: "7Vd63rSddxg", artist: "曾沛慈", song: "今天陽光就是特別耀眼特別和諧" },
+    { yt: "mFX77K06k1s", artist: "梁文音", song: "你是說謊的人" },
+    { yt: "xthuGeIPEyE", artist: "孫協志", song: "友情歲月" },
+    { yt: "yj24KMMMcPQ", artist: "陶晶瑩", song: "離開我" },
+    { yt: "QR0jtJNXiyA", artist: "王淨", song: "如果可以" },
+  ];
+  const awCard = (w) => `<button type="button" class="aw" data-yt="${w.yt}" data-yt-title="${esc(w.artist)}｜${esc(w.song)}" data-track="artist_work_play">
+      <span class="aw-img"><img src="https://i.ytimg.com/vi/${w.yt}/hqdefault.jpg" alt="${esc(w.artist)}《${esc(w.song)}》" loading="lazy" decoding="async"><i class="aw-play" aria-hidden="true">▶</i></span>
+      <b>${esc(w.artist)}</b><small>${esc(w.song)}</small></button>`;
+  // 內容放兩份，做無縫循環滑動；第二份對輔助工具隱藏
+  $("#artistBelt").innerHTML = `<div class="rr-set">${ARTIST_WORKS.map(awCard).join("")}</div><div class="rr-set" aria-hidden="true">${ARTIST_WORKS.map(awCard).join("").replaceAll('type="button"', 'type="button" tabindex="-1"')}</div>`;
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-yt]"); if (!c) return;
+    $("#ytTitle").textContent = c.dataset.ytTitle;
+    $("#ytFrame").innerHTML = `<iframe src="https://www.youtube.com/embed/${c.dataset.yt}?autoplay=1&playsinline=1&rel=0" title="${esc(c.dataset.ytTitle)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    recs.forEach((r) => { const v = vid(r); if (v && v.isConnected) v.pause(); });
+    openModal($("#ytModal"));
+  });
+  $("#ytModal [data-close]").addEventListener("click", () => { $("#ytFrame").innerHTML = ""; });
+
   /* 方案範例影片 */
   const SAMPLES = { "jng-001": "封面人物", "jng-018": "封面人物＋深度專訪" };
   const sv = $("#sampleVideo");
