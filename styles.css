@@ -983,3 +983,16 @@ button{font-family:inherit}
 .aw{width:140px}
 @media(min-width:700px){.aw{width:172px}}
 .aw-img img,.aw-img video{object-position:50% 40%}
+/* v30：紅區塊只留主打藝人 */
+.hl-names{font-size:clamp(22px,5.8vw,32px);gap:4px 1em;line-height:1.6}
+.hl-more{margin:10px 0 0;display:flex;align-items:center;justify-content:center;gap:10px;font:500 13px/1 "Noto Sans TC",sans-serif;letter-spacing:.2em;color:#f3c9cc}
+.hl-more .tbc{display:inline-flex;gap:5px}
+.hl-more .tbc i{width:5px;height:5px;border-radius:50%;background:#fff;animation:tbc 1.4s infinite ease-in-out}
+.hl-more .tbc i:nth-child(2){animation-delay:.2s}.hl-more .tbc i:nth-child(3){animation-delay:.4s}
+@media(min-width:900px){.hl-more{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.hl-more .tbc i{animation:none;opacity:.7}}
+@media(min-width:900px){
+  .credits.top .cr-hl{grid-template-rows:1fr repeat(5,auto) 1fr}
+  .credits.top .cr-hl .cr-k{grid-row:2}.credits.top .cr-hl h3{grid-row:3}.credits.top .cr-hl .hl-names{grid-row:4}.credits.top .cr-hl .hl-more{grid-row:5}.credits.top .cr-hl .hl-next{grid-row:6;margin-top:34px}
+  .credits.top .cr-hl .hl-reel{grid-row:1/-1}
+}
