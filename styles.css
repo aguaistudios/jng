@@ -779,3 +779,15 @@ button{font-family:inherit}
 .pv .pp-switch{color:var(--red)}
 @media(min-width:700px){.pv{padding-top:56px}.pv-step{padding:24px 26px 22px}.pv-top{grid-template-columns:56px minmax(0,1fr)}.pv-n{font-size:42px}}
 .pv-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}.pv-legend>span{white-space:nowrap}
+
+/* v18：B 卡強調包含 A */
+.get-incl{margin-top:12px;border:2px solid var(--red);padding:14px 14px 12px;background:#fff7f6}
+.get-incl-h{margin:0;font:800 17px var(--serif);letter-spacing:.06em;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.get-incl-h b{background:var(--red);color:#fff;font:700 12px/1 var(--sans);letter-spacing:.14em;padding:5px 8px;align-self:center}
+.get-incl-h em{font:600 34px/1 var(--latin);color:var(--red);font-style:normal;font-variant-numeric:lining-nums;margin:0 2px}
+.get-incl ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.get-incl li{font-size:12px;padding:3px 8px;background:#fff;border:1px solid #efcfd1;color:var(--ink-2)}
+.get-incl li::before{content:"✓ ";color:var(--red)}
+.get-plus-h{margin:16px 0 0;font:800 16px var(--serif);letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.get-plus-h span{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:700 14px/1 var(--sans)}
+.get-list.plus{margin-top:6px}
