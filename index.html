@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Chiron+Sung+HK:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2612150706">
+<link rel="stylesheet" href="styles.css?v=2612150719">
 </head>
 <body>
 
@@ -38,17 +38,44 @@
     <div class="sec-head"><span class="no">01</span><span class="sec-name"><b>卷首語</b><i>Editor’s Letter</i></span></div>
     <h2>有些話說不出口，<br>但唱得出來。</h2>
     <div class="letter-body">
-      <p>一首歌，常常比一封長信更能說清楚心裡的話。生日、紀念日、求婚、寫給爸媽的謝謝，或者只是想為自己，留下一個認真的樣子。</p>
-      <p>我們把你的聲音、你的樣子和你的故事，做成一期只屬於你的封面。不需要是歌手，也不需要很會唱，只要你有一首想唱的歌。</p>
+      <p>〈JINGLE 封面人物〉原本是我們為藝人打造的翻唱企劃：一首歌、一支直式封面影片，一期屬於他的 JINGLE 封面。</p>
+      <p>做了這麼多期，我們越來越相信，一首歌常常比一封長信更能說清楚心裡的話。生日、紀念日、求婚、寫給爸媽的謝謝，或者只是想為自己，留下一個認真的樣子。</p>
+      <p>所以我們把同一套製作打開給每一個人。不需要是歌手，也不需要很會唱，只要你有一首想唱的歌。</p>
     </div>
+    <ul class="what-is">
+      <li><b>一首歌</b><span>專屬編曲<br>錄音室錄製</span></li>
+      <li><b>一支影片</b><span>攝影棚拍攝<br>9:16 直式</span></li>
+      <li><b>一期封面</b><span>和藝人<br>同一套製作</span></li>
+    </ul>
     <p class="sign">JINGLE 編輯部</p>
+  </div>
+</section>
+
+<!-- ================= 封面藝人 ================= -->
+<section class="band artists" id="artists">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">02</span><span class="sec-name"><b>封面藝人</b><i>On the Cover</i></span></div>
+    <h2>這些藝人，<br>都登上過 JINGLE 封面</h2>
+
+    <figure class="hl-reel">
+      <video id="hlReel" src="videos/jng-reel.mp4" poster="videos/jng-reel.jpg" muted loop playsinline autoplay preload="auto" aria-label="JINGLE 封面人物藝人集錦"></video>
+      <button type="button" class="hl-big" id="hlBig" aria-label="播放" hidden>▶</button>
+      <button type="button" class="hl-snd" id="hlSnd" data-track="team_reel_sound">🔊 開聲音</button>
+    </figure>
+
+    <div class="reel-row" id="artistReel">
+      <p class="rr-h"><b>JINGLE × 藝人翻唱</b><span>和藝人同一套製作，就是你會拿到的封面</span></p>
+      <div class="rr-track" id="artistTrack"><div class="rr-belt" id="artistBelt"></div></div>
+    </div>
+
   </div>
 </section>
 
 <!-- ================= 本期人物 ================= -->
 <section class="band dark" id="people">
   <div class="wrap">
-    <div class="sec-head"><span class="no">02</span><span class="sec-name"><b>本期人物</b><i>The Covers</i></span></div>
+    <div class="sec-head"><span class="no">03</span><span class="sec-name"><b>本期人物</b><i>The Covers</i></span></div>
+    <p class="people-kick">現在，你也有機會成為封面主角</p>
     <h2>他們都不是歌手</h2>
     <p class="lede">只是想把一首歌，唱給重要的人，或唱給自己。</p>
     <div class="crate" id="crate" tabindex="0" role="region" aria-roledescription="作品唱片架" aria-label="作品影片，可左右切換"></div>
@@ -65,7 +92,7 @@
 <!-- ================= 客戶見證 ================= -->
 <section class="band paper" id="voices">
   <div class="wrap">
-    <div class="sec-head"><span class="no">03</span><span class="sec-name"><b>客戶見證</b><i>Voices</i></span></div>
+    <div class="sec-head"><span class="no">04</span><span class="sec-name"><b>客戶見證</b><i>Voices</i></span></div>
     <h2>登上封面之後，<br>他們這樣說</h2>
     <p class="lede">來自封面人物客戶的真實回饋。</p>
     <div class="voices" id="quotes"></div>
@@ -75,44 +102,9 @@
 <!-- ================= 製作過程 ================= -->
 <section class="band" id="making">
   <div class="wrap">
-    <div class="sec-head"><span class="no">04</span><span class="sec-name"><b>封面誕生的過程</b><i>The Making</i></span></div>
+    <div class="sec-head"><span class="no">05</span><span class="sec-name"><b>封面誕生的過程</b><i>The Making</i></span></div>
     <h2>從一首歌，<br>到一期封面</h2>
     <ol class="chapters" id="chapters"></ol>
-  </div>
-</section>
-
-<!-- ================= 製作團隊 ================= -->
-<section class="band team" id="team">
-  <div class="wrap">
-    <div class="sec-head"><span class="no">05</span><span class="sec-name"><b>為什麼是我們</b><i>Why Us</i></span></div>
-    <h2>為什麼是我們？</h2>
-    <p class="team-sub">由藝人「阿怪」總監親自帶領</p>
-    <p class="team-lede">2018 年創立〈見怪影像〉，帶領團隊為藝人與品牌拍攝 MV。<br>現在，同一個團隊為你打造封面。</p>
-
-    <figure class="hl-reel">
-      <video id="hlReel" src="videos/jng-reel.mp4" poster="videos/jng-reel.jpg" muted loop playsinline autoplay preload="auto" aria-label="JINGLE 封面人物藝人集錦"></video>
-      <button type="button" class="hl-big" id="hlBig" aria-label="播放" hidden>▶</button>
-      <button type="button" class="hl-snd" id="hlSnd" data-track="team_reel_sound">🔊 開聲音</button>
-    </figure>
-
-    <div class="reel-row" id="artistReel">
-      <p class="rr-h"><b>JINGLE × 藝人翻唱</b><span>和藝人同一套製作，就是你會拿到的封面</span></p>
-      <div class="rr-track" id="artistTrack"><div class="rr-belt" id="artistBelt"></div></div>
-    </div>
-
-    <div class="credits">
-      <div class="cr">
-        <p class="cr-k">Brands</p>
-        <h3>品牌商業合作</h3>
-        <p class="cr-names latin"><span>UNIQLO</span><span>Johnnie Walker</span><span>Swatch</span></p>
-      </div>
-    </div>
-
-    <ul class="team-pts">
-      <li><b>唱片等級音樂製作</b><span>藝人等級編曲與錄音</span></li>
-      <li><b>頂尖影像團隊</b><span>商業等級影像製作能力</span></li>
-      <li><b>專業引導與陪伴</b><span>零經驗也能輕鬆完成</span></li>
-    </ul>
   </div>
 </section>
 
@@ -194,6 +186,30 @@
     <div class="sec-head"><span class="no">07</span><span class="sec-name"><b>編輯部問答</b><i>Q&amp;A</i></span></div>
     <h2>下單前，你可能想知道</h2>
     <div class="faq" id="faqList"></div>
+  </div>
+</section>
+
+<!-- ================= 製作團隊 ================= -->
+<section class="band team" id="team">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">08</span><span class="sec-name"><b>為什麼是我們</b><i>Why Us</i></span></div>
+    <h2>為什麼是我們？</h2>
+    <p class="team-sub">由藝人「阿怪」總監親自帶領</p>
+    <p class="team-lede">2018 年創立〈見怪影像〉，帶領團隊為藝人與品牌拍攝 MV。<br>現在，同一個團隊為你打造封面。</p>
+
+    <div class="credits">
+      <div class="cr">
+        <p class="cr-k">Brands</p>
+        <h3>品牌商業合作</h3>
+        <p class="cr-names latin"><span>UNIQLO</span><span>Johnnie Walker</span><span>Swatch</span></p>
+      </div>
+    </div>
+
+    <ul class="team-pts">
+      <li><b>唱片等級音樂製作</b><span>藝人等級編曲與錄音</span></li>
+      <li><b>頂尖影像團隊</b><span>商業等級影像製作能力</span></li>
+      <li><b>專業引導與陪伴</b><span>零經驗也能輕鬆完成</span></li>
+    </ul>
   </div>
 </section>
 
@@ -564,9 +580,9 @@
   </div>
 </div>
 
-<script src="config.js?v=2612150706"></script>
-<script src="contract.js?v=2612150706"></script>
-<script src="vendor/qrcode.js?v=2612150706"></script>
-<script src="app.js?v=2612150706"></script>
+<script src="config.js?v=2612150719"></script>
+<script src="contract.js?v=2612150719"></script>
+<script src="vendor/qrcode.js?v=2612150719"></script>
+<script src="app.js?v=2612150719"></script>
 </body>
 </html>
