@@ -889,3 +889,22 @@ button{font-family:inherit}
 @media(max-width:599px){.gift-tg{gap:12px;padding:13px 12px}.gift-t b{font-size:15px;letter-spacing:.04em}}
 @media(min-width:900px){.plans .plan .gift-tg{margin-top:20px}.plans .plan .btn-plan{margin-top:auto}.get-wrap{margin-bottom:24px}}
 .get-wrap .get{padding-bottom:2px}
+
+/* v22：詳細頁按鈕（打開禮包後出現） */
+.btn-go{position:relative;overflow:hidden;margin-top:16px!important;padding:16px 16px 16px 22px;align-items:center;opacity:0;transform:translateY(14px)}
+.get-wrap.open .btn-go{animation:itemIn .55s cubic-bezier(.2,.9,.3,1.2) forwards;animation-delay:calc(.25s + var(--k,6) * 70ms)}
+.btn-go .go-t{display:flex;flex-direction:column;gap:4px}
+.btn-go .go-t::after,.btn-go span::after{display:none}
+.btn-go small{font:600 11.5px var(--sans);letter-spacing:.14em;opacity:.75}
+.btn-go b{font:800 clamp(17px,4.6vw,20px)/1.2 var(--serif);letter-spacing:.12em}
+.go-ar{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);font:400 22px/1 var(--latin)!important;font-style:normal;box-shadow:0 0 0 0 rgba(255,255,255,.55);animation:goPulse 1.8s ease-out infinite}
+.btn-go.red .go-ar{color:var(--red)}
+@keyframes goPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%{box-shadow:0 0 0 12px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.btn-go::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);animation:goShine 2.6s ease-in-out infinite 1s}
+@keyframes goShine{0%{left:-60%}55%,100%{left:130%}}
+.btn-go:hover .go-ar{transform:translateX(4px)}
+.btn-go:not(.red){background:linear-gradient(120deg,#1c1917,#3a302a)}
+.btn-go.red{background:linear-gradient(120deg,#a81e28,#c8323c)}
+@media(min-width:900px){.plans .plan .btn-go{margin-top:16px!important}.get-wrap{margin-bottom:0}}
+@media (prefers-reduced-motion:reduce){.btn-go,.btn-go::before,.go-ar{animation:none!important;opacity:1;transform:none}}
+.get-in{visibility:hidden;transition:visibility 0s .55s}.get-wrap.open .get-in{visibility:visible;transition:visibility 0s}
