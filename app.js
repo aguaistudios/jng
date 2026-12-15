@@ -147,7 +147,7 @@
     ents.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
     floatCta.classList.toggle("hide", seen.size > 0);
   });
-  floatIO.observe($(".cover")); floatIO.observe($("#entry")); floatIO.observe($(".foot"));
+  floatIO.observe($(".cover")); floatIO.observe($("#entry")); floatIO.observe($("#plans")); floatIO.observe($(".foot"));
 
   /* ========== 下單通道 ========== */
   const flow = $("#flow"), TOTAL_STEPS = 5;
@@ -550,14 +550,16 @@
   const closeModal = (m) => (m.hidden = true);
   $$("[data-open-contract]").forEach((b) => b.addEventListener("click", () => { openModal(cModal); requestAnimationFrame(atBottom); }));
   $$("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.closest(".modal"))));
-  /* 05：藝人集錦（靜音循環，看到才播；可開聲音） */
+  /* 05：藝人集錦（靜音自動循環，提早開始播；被擋自動播放時顯示大播放鍵；可開聲音） */
   {
-    const v = $("#hlReel"), b = $("#hlSnd");
+    const v = $("#hlReel"), b = $("#hlSnd"), big = $("#hlBig");
     if (v) {
-      new IntersectionObserver((es) => { es[0].isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: 0.3 }).observe(v);
+      const go = () => v.play().then(() => { big.hidden = true; }).catch(() => { big.hidden = false; });
+      new IntersectionObserver((es) => { es[0].isIntersecting ? go() : v.pause(); }, { rootMargin: "200px 0px" }).observe(v);
+      big.addEventListener("click", () => { v.muted = false; b.textContent = "🔇 關聲音"; go(); });
       b.addEventListener("click", () => {
         const on = v.muted; v.muted = !on;
-        if (on) { v.currentTime = 0; v.play().catch(() => {}); }
+        if (on) { v.currentTime = 0; go(); }
         b.textContent = on ? "🔇 關聲音" : "🔊 開聲音";
       });
     }
