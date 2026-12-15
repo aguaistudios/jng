@@ -550,6 +550,18 @@
   const closeModal = (m) => (m.hidden = true);
   $$("[data-open-contract]").forEach((b) => b.addEventListener("click", () => { openModal(cModal); requestAnimationFrame(atBottom); }));
   $$("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.closest(".modal"))));
+  /* 05：藝人集錦（靜音循環，看到才播；可開聲音） */
+  {
+    const v = $("#hlReel"), b = $("#hlSnd");
+    if (v) {
+      new IntersectionObserver((es) => { es[0].isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: 0.3 }).observe(v);
+      b.addEventListener("click", () => {
+        const on = v.muted; v.muted = !on;
+        if (on) { v.currentTime = 0; v.play().catch(() => {}); }
+        b.textContent = on ? "🔇 關聲音" : "🔊 開聲音";
+      });
+    }
+  }
   /* 06：藝人翻唱作品牆（YouTube） */
   const ARTIST_WORKS = [
     { yt: "4p15Qq8IjjU", v: "aw-xinhuakai", artist: "李千娜", song: "心花開" },
@@ -571,7 +583,7 @@
   }
   // 自動慢慢滑動；手指或滑鼠操作時暫停，放開 2 秒後繼續。可以自由左右滑。
   {
-    const tr = $("#artistTrack"); let hold = 0, last = 0, acc = 0, inView = false;
+    const tr = $("#artistTrack"); let hold = 0, last = 0, acc = 0, inView = false, cur = null;
     const pause = () => { hold = Date.now() + 2000; };
     ["pointerdown", "touchstart", "wheel", "focusin"].forEach((ev) => tr.addEventListener(ev, pause, { passive: true }));
     tr.addEventListener("mouseenter", () => { hold = Infinity; });
@@ -581,33 +593,51 @@
     const W = () => tr.scrollWidth / 3;
     const wrap = () => {
       const w = W();
-      if (tr.scrollLeft < w * 0.5) tr.scrollLeft += w;
-      else if (tr.scrollLeft >= w * 1.5) tr.scrollLeft -= w;
+      if (tr.scrollLeft < w * 0.5) { stopCard(); tr.scrollLeft += w; }
+      else if (tr.scrollLeft >= w * 1.5) { stopCard(); tr.scrollLeft -= w; }
     };
     tr.addEventListener("scroll", wrap, { passive: true });
     requestAnimationFrame(() => { tr.scrollLeft = W(); });
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const step = (t) => {
       const dt = last ? t - last : 0; last = t;
-      if (!reduce && inView && Date.now() > hold) {
+      if (!reduce && inView && !cur && Date.now() > hold) {
         acc += dt * 0.035;
         if (acc >= 1) { const n = Math.floor(acc); acc -= n; tr.scrollLeft += n; }
       }
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
+    // 點卡片：停止滑動，直接在卡片上播放（有聲音）；再點一下暫停／繼續；播完自動恢復滑動
+    function stopCard() {
+      if (!cur) return;
+      const v = cur.querySelector("video"); if (v) { v.pause(); v.remove(); }
+      cur.classList.remove("on", "paused"); cur = null; hold = Date.now() + 1500;
+    }
+    tr.addEventListener("click", (e) => {
+      const c = e.target.closest(".aw[data-v]"); if (!c) return;
+      if (c === cur) {
+        const v = c.querySelector("video");
+        if (v.paused) { v.play(); c.classList.remove("paused"); } else { v.pause(); c.classList.add("paused"); }
+        return;
+      }
+      stopCard();
+      recs.forEach((r) => { const v = vid(r); if (v && v.isConnected) v.pause(); });
+      const hl = $("#hlReel"); if (hl && !hl.muted) { hl.muted = true; $("#hlSnd").textContent = "🔊 開聲音"; }
+      const v = document.createElement("video");
+      Object.assign(v, { src: `videos/${c.dataset.v}.mp4`, poster: `videos/${c.dataset.v}.jpg`, playsInline: true, preload: "auto" });
+      v.setAttribute("playsinline", "");
+      v.addEventListener("timeupdate", () => c.style.setProperty("--p", v.duration ? v.currentTime / v.duration : 0));
+      v.addEventListener("ended", stopCard);
+      c.querySelector(".aw-img").appendChild(v);
+      c.classList.add("on"); cur = c;
+      v.play().catch(() => { c.classList.add("paused"); });
+      // 把正在播的卡片移到畫面中間
+      const r = c.getBoundingClientRect(), tb = tr.getBoundingClientRect();
+      tr.scrollBy({ left: r.left + r.width / 2 - (tb.left + tb.width / 2), behavior: "smooth" });
+    });
+    new IntersectionObserver((es) => { if (!es[0].isIntersecting) stopCard(); }).observe(tr);
   }
-  document.addEventListener("click", (e) => {
-    const c = e.target.closest("[data-yt]"); if (!c) return;
-    $("#ytTitle").textContent = c.dataset.ytTitle;
-    const v = c.dataset.v;
-    $("#ytFrame").innerHTML = v
-      ? `<video src="videos/${v}.mp4" poster="videos/${v}.jpg" controls autoplay playsinline preload="auto" controlslist="nodownload noplaybackrate" disablepictureinpicture></video>`
-      : `<iframe src="https://www.youtube-nocookie.com/embed/${c.dataset.yt}?autoplay=1&playsinline=1&rel=0&modestbranding=1&fs=0" title="${esc(c.dataset.ytTitle)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-    recs.forEach((r) => { const v = vid(r); if (v && v.isConnected) v.pause(); });
-    openModal($("#ytModal"));
-  });
-  $("#ytModal [data-close]").addEventListener("click", () => { $("#ytFrame").innerHTML = ""; });
 
   /* 方案範例影片 */
   const SAMPLES = { "jng-001": "封面人物", "jng-018": "封面人物＋深度專訪" };
