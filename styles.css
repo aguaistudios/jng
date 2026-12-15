@@ -941,3 +941,8 @@ button{font-family:inherit}
 .credits.top{margin-top:30px;border:0}
 .credits.top .cr-hl{margin:0 -24px}
 @media(min-width:900px){.credits.top .cr-hl{margin:0}}
+/* v25：藝人作品改站內 4:5 影片 */
+.aw-img{aspect-ratio:4/5}
+.aw{width:150px}
+@media(min-width:700px){.aw{width:190px}}
+.yt-frame{aspect-ratio:4/5;max-height:78vh;width:min(100%,calc(78vh*0.8))}

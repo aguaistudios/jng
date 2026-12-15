@@ -552,13 +552,13 @@
   $$("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.closest(".modal"))));
   /* 06：藝人翻唱作品牆（YouTube） */
   const ARTIST_WORKS = [
-    { yt: "4p15Qq8IjjU", artist: "李千娜", song: "心花開" },
-    { yt: "6ct1yIUXeqM", artist: "鬼鬼", song: "123木頭人" },
-    { yt: "7Vd63rSddxg", artist: "曾沛慈", song: "今天陽光就是特別耀眼特別和諧" },
-    { yt: "mFX77K06k1s", artist: "梁文音", song: "你是說謊的人" },
-    { yt: "xthuGeIPEyE", artist: "孫協志", song: "友情歲月" },
-    { yt: "yj24KMMMcPQ", artist: "陶晶瑩", song: "離開我" },
-    { yt: "QR0jtJNXiyA", artist: "王淨", song: "如果可以" },
+    { yt: "4p15Qq8IjjU", v: "aw-xinhuakai", artist: "李千娜", song: "心花開" },
+    { yt: "6ct1yIUXeqM", v: "aw-123", artist: "鬼鬼", song: "123木頭人" },
+    { yt: "7Vd63rSddxg", v: "aw-sunshine", artist: "曾沛慈", song: "今天陽光就是特別耀眼特別和諧" },
+    { yt: "mFX77K06k1s", v: "aw-liar", artist: "梁文音", song: "你是說謊的人" },
+    { yt: "xthuGeIPEyE", v: "aw-friend", artist: "孫協志", song: "友情歲月" },
+    { yt: "yj24KMMMcPQ", v: "aw-leave", artist: "陶晶瑩", song: "離開我" },
+    { yt: "QR0jtJNXiyA", v: "aw-ifcan", artist: "王淨", song: "如果可以" },
   ];
   // v：站內影片檔名（videos/v.mp4）。有檔案就用自己的播放器，不經過 YouTube。
   const awCard = (w) => `<button type="button" class="aw" data-yt="${w.yt}"${w.v ? ` data-v="${w.v}"` : ""} data-yt-title="${esc(w.artist)}｜${esc(w.song)}" data-track="artist_work_play">
@@ -602,7 +602,7 @@
     $("#ytTitle").textContent = c.dataset.ytTitle;
     const v = c.dataset.v;
     $("#ytFrame").innerHTML = v
-      ? `<video src="videos/${v}.mp4" poster="videos/${v}.jpg" controls autoplay playsinline preload="auto" controlslist="nodownload"></video>`
+      ? `<video src="videos/${v}.mp4" poster="videos/${v}.jpg" controls autoplay playsinline preload="auto" controlslist="nodownload noplaybackrate" disablepictureinpicture></video>`
       : `<iframe src="https://www.youtube-nocookie.com/embed/${c.dataset.yt}?autoplay=1&playsinline=1&rel=0&modestbranding=1&fs=0" title="${esc(c.dataset.ytTitle)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     recs.forEach((r) => { const v = vid(r); if (v && v.isConnected) v.pause(); });
     openModal($("#ytModal"));
