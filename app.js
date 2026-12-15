@@ -161,7 +161,7 @@
   const pp = $("#planPage");
   const openPlanPage = (k) => {
     $("#ppBody").replaceChildren($(`#tpl-${k}`).content.cloneNode(true));
-    $("#ppTag").textContent = k === "cover" ? "方案 A" : "方案 B";
+    $("#ppTag").textContent = { cover: "方案 A", story: "方案 B", compare: "A／B" }[k];
     pp.hidden = false; document.body.style.overflow = "hidden"; $("#ppScroll").scrollTop = 0;
   };
   const closePlanPage = () => { pp.hidden = true; document.body.style.overflow = ""; };

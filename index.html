@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Chiron+Sung+HK:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2612150431">
+<link rel="stylesheet" href="styles.css?v=2612150435">
 </head>
 <body>
 
@@ -399,6 +399,36 @@
   <div class="pp-bar"><button type="button" class="pp-x" data-pp-close aria-label="關閉">✕</button><div class="logo"></div><span class="pp-bar-r" id="ppTag"></span></div>
   <div class="pp-scroll" id="ppScroll"><div class="pp-in" id="ppBody"></div></div>
 </div>
+<template id="tpl-compare">
+  <div class="pv cmpv">
+    <header class="pv-head"><p class="pv-k">Compare</p><h2>A／B 方案比較</h2><p class="pv-sub">兩種封面，選最適合你的那一種</p></header>
+    <div class="cmp-wrap">
+      <table class="cmp">
+        <thead><tr><th></th><th><span class="cmp-p">方案 A</span>封面人物</th><th class="b"><span class="cmp-p">方案 B</span>封面人物＋<br>深度專訪</th></tr></thead>
+        <tbody>
+          <tr class="cprice"><th>優惠價</th><td><s>NT$26,500</s><b>NT$15,000</b></td><td><s>NT$42,800</s><b>NT$29,999</b></td></tr>
+          <tr><th>項目總數</th><td><b class="cnt">12</b> 項</td><td><b class="cnt">18</b> 項</td></tr>
+          <tr><th>成品影片</th><td>60 秒<br>封面演唱影片</td><td>60 秒封面演唱影片<br>＋2 分鐘深度專訪</td></tr>
+          <tr class="cg"><th colspan="3">錄音製作</th></tr><tr><th>專屬編曲伴奏</th><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr><tr><th>依音域量身定 Key</th><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr><tr><th>錄音室錄製</th><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr><tr><th>製作人配唱指導</th><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr><tr class="cg"><th colspan="3">聲音後製</th></tr><tr><th>逐句專業修音</th><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr><tr><th>專業混音</th><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr><tr class="cg"><th colspan="3">影像拍攝</th></tr><tr><th>攝影棚封面拍攝</th><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr><tr><th>影視等級燈光</th><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr><tr class="cg"><th colspan="3">影像後製</th></tr><tr><th>商業廣告級剪輯</th><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr><tr><th>電影等級調色調光</th><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr><tr class="cg"><th colspan="3">交付成品</th></tr><tr><th>60 秒成品音樂檔</th><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr><tr><th>9:16 直式封面影片</th><td><span class="cy">✓</span></td><td><span class="cy">✓</span></td></tr><tr class="cg b"><th colspan="3">深度專訪<small>方案 B 獨有</small></th></tr><tr class="bonly"><th>故事前訪</th><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr><tr class="bonly"><th>專屬訪綱設計</th><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr><tr class="bonly"><th>總監親自專訪</th><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr><tr class="bonly"><th>專訪規格拍攝</th><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr><tr class="bonly"><th>紀錄片風格剪輯</th><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr><tr class="bonly"><th>2 分鐘深度專訪呈現</th><td><span class="cn">—</span></td><td><span class="cy">✓</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="cmp-pros">
+      <div class="pro">
+        <p class="pro-k">方案 A｜封面人物</p>
+        <h3>輕鬆入手，一天完成你的封面</h3>
+        <ul><li>預算更輕鬆，第一次嘗試最適合</li><li>錄音、拍攝同一天完成</li><li>60 秒精華，最適合社群分享</li><li>送禮、紀念日的完美驚喜</li></ul>
+        <button type="button" class="btn-plan big" data-open-order="cover"><span>選擇方案 A</span><i>→</i></button>
+      </div>
+      <div class="pro b">
+        <p class="pro-k">方案 B｜封面人物＋深度專訪</p>
+        <h3>不只唱歌，把你的故事完整留下</h3>
+        <ul><li>阿怪總監親自專訪，<b>獨家</b></li><li>包含方案 A 全部 12 項</li><li>2 分鐘人物紀錄片，作品更有份量</li><li>人生轉折、重要紀念的最佳選擇</li></ul>
+        <button type="button" class="btn-plan red big" data-open-order="story"><span>選擇方案 B</span><i>→</i></button>
+      </div>
+    </div>
+  </div>
+</template>
 <template id="tpl-cover">
   <div class="pv">
     <header class="pv-head"><p class="pv-k">Plan A</p><h2>封面人物</h2><p class="pv-sub">一首歌＋你唱歌的樣子</p></header>
@@ -469,6 +499,7 @@
       <p class="pv-note">一次付清加贈「美肌救星」（價值 NT$2,500）<br>或先付訂金，錄音當天付尾款 NT$5,000</p>
       <button type="button" class="btn-plan red big" data-open-order="story"><span>選擇這個方案，開始預約</span><i>→</i></button>
     </div>
+    <button type="button" class="btn-cmp" data-plan-page="compare"><span>比較 A／B 方案</span><i>⇄</i></button>
     <button type="button" class="pp-switch" data-plan-page="cover">← 看方案 A｜封面人物</button>
   </div>
 </template>
@@ -516,9 +547,9 @@
   </div>
 </div>
 
-<script src="config.js?v=2612150431"></script>
-<script src="contract.js?v=2612150431"></script>
-<script src="vendor/qrcode.js?v=2612150431"></script>
-<script src="app.js?v=2612150431"></script>
+<script src="config.js?v=2612150435"></script>
+<script src="contract.js?v=2612150435"></script>
+<script src="vendor/qrcode.js?v=2612150435"></script>
+<script src="app.js?v=2612150435"></script>
 </body>
 </html>
