@@ -157,6 +157,43 @@
     flow.hidden = false; document.body.style.overflow = "hidden";
     goStep(step); update();
   };
+  /* ===== 追蹤（像素埋點）=====
+     有 data-track 的元素被點擊時送出事件。之後裝好 Meta Pixel（fbq）、GA4（gtag）
+     或 GTM（dataLayer）就會自動收到，不需要再改這裡。 */
+  const track = (name, params = {}) => {
+    try {
+      (window.dataLayer = window.dataLayer || []).push({ event: name, ...params });
+      if (window.fbq) window.fbq("trackCustom", name, params);
+      if (window.gtag) window.gtag("event", name, params);
+    } catch (e) {}
+  };
+  window.jngTrack = track;
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-track]");
+    if (t) track(t.dataset.track, t.dataset.trackPlan ? { plan: t.dataset.trackPlan } : {});
+  });
+
+  /* 方案卡：拆禮包看「你會得到」 */
+  $$("[data-gift]").forEach((b) => b.addEventListener("click", () => {
+    const open = b.getAttribute("aria-expanded") !== "true";
+    b.setAttribute("aria-expanded", open);
+    b.nextElementSibling.classList.toggle("open", open);
+    b.querySelector(".gift-t b").textContent = open ? "你會得到這些" : "打開看看，你會得到什麼";
+    const sm = b.querySelector(".gift-t small");
+    sm.textContent = sm.textContent.replace(open ? "點一下拆開" : "點一下收合", open ? "點一下收合" : "點一下拆開");
+    if (!open) return;
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    const burst = b.querySelector(".gift-burst"); burst.innerHTML = "";
+    for (let i = 0; i < 14; i++) {
+      const sp = document.createElement("i"), a = (i / 14) * Math.PI * 2, d = 38 + Math.random() * 30;
+      sp.style.setProperty("--x", `${Math.cos(a) * d}px`); sp.style.setProperty("--y", `${Math.sin(a) * d - 10}px`);
+      sp.style.setProperty("--c", ["#a81e28", "#d7aa5f", "#e0525b", "#f0cf8e"][i % 4]);
+      sp.style.animationDelay = `${Math.random() * 80}ms`;
+      burst.appendChild(sp);
+    }
+    b.nextElementSibling.querySelectorAll(".gg, .get-incl, .get-plus-h").forEach((g, k) => g.style.setProperty("--k", k));
+  }));
+
   /* 方案詳細頁 */
   const pp = $("#planPage");
   const openPlanPage = (k) => {

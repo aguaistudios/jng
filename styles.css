@@ -850,3 +850,42 @@ button{font-family:inherit}
 .pro .btn-plan:not(.red){background:var(--ink)}
 @media(min-width:700px){.cmp-pros{grid-template-columns:1fr 1fr}.cmp{font-size:15px}.cmp th,.cmp td{padding:11px 16px}}
 @media(max-width:420px){.cmp{font-size:13px}.cmp th,.cmp td{padding:9px 6px}.cmp thead th{font-size:14px}}
+
+/* v21：拆禮包展開 */
+.gift-tg{position:relative;display:flex;align-items:center;gap:14px;width:100%;margin-top:20px;padding:14px 16px;border:1.5px dashed var(--red);background:#fff7f6;cursor:pointer;text-align:left;color:var(--ink);font:inherit;transition:background .2s}
+.gift-tg:hover{background:#fdeeee}
+.gift-tg[aria-expanded=true]{border-style:solid;background:#fff}
+.gift-ic{width:42px;height:42px;flex:none;overflow:visible}
+.gift-ic g{fill:#fff;stroke:var(--red);stroke-width:2;stroke-linejoin:round}
+.gift-ic .g-box rect{fill:var(--red)}.gift-ic .g-box path{stroke:#f0cf8e}
+.gift-ic .g-lid rect{fill:var(--red)}.gift-ic .g-lid path:first-of-type{stroke:#f0cf8e}
+.gift-ic .g-lid{transform-origin:9px 23px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.gift-tg:not([aria-expanded=true]) .gift-ic{animation:giftWiggle 2.8s ease-in-out infinite}
+@keyframes giftWiggle{0%,82%,100%{transform:none}86%{transform:rotate(-8deg)}90%{transform:rotate(7deg)}94%{transform:rotate(-4deg)}}
+.gift-tg[aria-expanded=true] .g-lid{transform:translate(-4px,-9px) rotate(-28deg)}
+.gift-tg.pop .gift-ic{animation:giftPop .55s ease}
+@keyframes giftPop{0%{transform:scale(1)}30%{transform:scale(.86,1.08)}60%{transform:scale(1.12,.92)}100%{transform:scale(1)}}
+.gift-t{flex:1;display:flex;flex-direction:column}
+.gift-t b{font:800 16px var(--serif);letter-spacing:.08em}
+.gift-t small{font-size:12.5px;color:var(--red);letter-spacing:.06em;margin-top:2px}
+.gift-ar{font-style:normal;color:var(--red);transition:transform .3s}
+.gift-tg[aria-expanded=true] .gift-ar{transform:rotate(180deg)}
+.gift-burst{position:absolute;left:37px;top:50%;width:0;height:0;pointer-events:none;z-index:2}
+.gift-burst i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;background:var(--c);border-radius:2px;opacity:0;animation:spark .8s cubic-bezier(.2,.8,.3,1) forwards}
+.gift-burst i:nth-child(3n){border-radius:50%;width:6px;height:6px}
+@keyframes spark{0%{opacity:1;transform:translate(0,0) scale(.4) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1) rotate(200deg)}}
+.get-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.3,.9,.3,1)}
+.get-wrap.open{grid-template-rows:1fr}
+.get-in{overflow:hidden;min-height:0}
+.get-wrap .get{margin-top:14px;border-top:0;padding-top:0}
+.get-wrap .gg,.get-wrap .get-incl,.get-wrap .get-plus-h,.get-wrap .get-h{opacity:0;transform:translateY(14px) scale(.98)}
+.get-wrap.open .gg,.get-wrap.open .get-incl,.get-wrap.open .get-plus-h,.get-wrap.open .get-h{animation:itemIn .5s cubic-bezier(.2,.9,.3,1.2) forwards;animation-delay:calc(.18s + var(--k,0) * 70ms)}
+@keyframes itemIn{to{opacity:1;transform:none}}
+@media(min-width:900px){.plans .plan .btn-plan{margin-top:24px}.plans .get{margin-bottom:0}.plans .plan .gift-tg{margin-top:auto}.plans .plan .plan-intro{margin-bottom:20px}}
+@media (prefers-reduced-motion:reduce){.get-wrap,.gift-ic,.g-lid{transition:none!important;animation:none!important}.get-wrap.open .gg,.get-wrap.open .get-incl,.get-wrap.open .get-plus-h,.get-wrap.open .get-h{animation:none;opacity:1;transform:none}}
+
+.get-wrap .get-h{display:none}
+.gift-t b{white-space:nowrap}
+@media(max-width:599px){.gift-tg{gap:12px;padding:13px 12px}.gift-t b{font-size:15px;letter-spacing:.04em}}
+@media(min-width:900px){.plans .plan .gift-tg{margin-top:20px}.plans .plan .btn-plan{margin-top:auto}.get-wrap{margin-bottom:24px}}
+.get-wrap .get{padding-bottom:2px}
