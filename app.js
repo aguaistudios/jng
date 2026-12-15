@@ -564,7 +564,38 @@
       <span class="aw-img"><img src="https://i.ytimg.com/vi/${w.yt}/hqdefault.jpg" alt="${esc(w.artist)}《${esc(w.song)}》" loading="lazy" decoding="async"><i class="aw-play" aria-hidden="true">▶</i></span>
       <b>${esc(w.artist)}</b><small>${esc(w.song)}</small></button>`;
   // 內容放兩份，做無縫循環滑動；第二份對輔助工具隱藏
-  $("#artistBelt").innerHTML = `<div class="rr-set">${ARTIST_WORKS.map(awCard).join("")}</div><div class="rr-set" aria-hidden="true">${ARTIST_WORKS.map(awCard).join("").replaceAll('type="button"', 'type="button" tabindex="-1"')}</div>`;
+  {
+    const set = ARTIST_WORKS.map(awCard).join(""), dup = set.replaceAll('type="button"', 'type="button" tabindex="-1"');
+    $("#artistBelt").innerHTML = `<div class="rr-set" aria-hidden="true">${dup}</div><div class="rr-set">${set}</div><div class="rr-set" aria-hidden="true">${dup}</div>`;
+  }
+  // 自動慢慢滑動；手指或滑鼠操作時暫停，放開 2 秒後繼續。可以自由左右滑。
+  {
+    const tr = $("#artistTrack"); let hold = 0, last = 0, acc = 0, inView = false;
+    const pause = () => { hold = Date.now() + 2000; };
+    ["pointerdown", "touchstart", "wheel", "focusin"].forEach((ev) => tr.addEventListener(ev, pause, { passive: true }));
+    tr.addEventListener("mouseenter", () => { hold = Infinity; });
+    tr.addEventListener("mouseleave", () => { hold = 0; });
+    new IntersectionObserver((es) => { inView = es[0].isIntersecting; }).observe(tr);
+    // 三份內容：永遠停在中間那份附近，往左往右都能一直滑
+    const W = () => tr.scrollWidth / 3;
+    const wrap = () => {
+      const w = W();
+      if (tr.scrollLeft < w * 0.5) tr.scrollLeft += w;
+      else if (tr.scrollLeft >= w * 1.5) tr.scrollLeft -= w;
+    };
+    tr.addEventListener("scroll", wrap, { passive: true });
+    requestAnimationFrame(() => { tr.scrollLeft = W(); });
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = (t) => {
+      const dt = last ? t - last : 0; last = t;
+      if (!reduce && inView && Date.now() > hold) {
+        acc += dt * 0.035;
+        if (acc >= 1) { const n = Math.floor(acc); acc -= n; tr.scrollLeft += n; }
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   document.addEventListener("click", (e) => {
     const c = e.target.closest("[data-yt]"); if (!c) return;
     $("#ytTitle").textContent = c.dataset.ytTitle;
