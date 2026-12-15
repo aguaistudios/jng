@@ -223,7 +223,7 @@
     $("#flowCount").textContent = `${n} / ${TOTAL_STEPS}`;
     $("#flowBar").style.width = (n / TOTAL_STEPS) * 100 + "%";
     $("#prevBtn").textContent = n === 1 ? "返回" : "上一步";
-    $("#nextBtn").textContent = n === TOTAL_STEPS ? (C.BACKEND_URL ? "確認送出，前往付款" : "確認送出訂單") : "下一步";
+    $("#nextBtn").textContent = n === TOTAL_STEPS ? "確認送出訂單" : "下一步";
     $("#flowErr").hidden = true;
     form.scrollTop = 0;
     if (n === 5) { renderReceipt(); renderAdjust(); requestAnimationFrame(sizeCanvas); }
@@ -706,7 +706,7 @@
   function buildOrder() {
     const r = calc(), fd = new FormData(form);
     return {
-      orderNo: orderNo(), createdAt: new Date().toISOString(),
+      orderNo: orderNo(), createdAt: new Date().toISOString(), planKey: r.planKey, website: fd.get("website") || "",
       name: fd.get("name"), phone: fd.get("phone"), email: fd.get("email"), lineName: fd.get("lineName"), ig: fd.get("ig"), city: fd.get("city"),
       plan: r.plan.name, forWho: fd.get("forWho") === "其他" ? `其他：${fd.get("forWhoOther")}` : fd.get("forWho"), songTitle: fd.get("songTitle"), songUrl: fd.get("songUrl"), skill: fd.get("skill"),
       worry: fd.get("worry"), story: fd.get("story") || "", note: fd.get("note"),
@@ -726,9 +726,23 @@
       `訂單總額：${money(o.total)}`, o.worry && `最擔心的問題：${o.worry}`, o.story && `故事：${o.story}`, o.note && `備註：${o.note}`,
     ].filter(Boolean).join("\n");
   }
-  function submit() {
+  async function submit() {
     const o = buildOrder();
-    // 第 3、4 階段：送到後台建立訂單 → 藍新付款 → 付款成功後顯示完成畫面
+    if (!C.BACKEND_URL) { showDone(o); return; }
+    const btn = $("#nextBtn"), label = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = "送出中…"; }
+    try {
+      // text/plain：避免瀏覽器預檢，Google Apps Script 才收得到
+      const res = await fetch(C.BACKEND_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(o) });
+      const d = await res.json();
+      if (!d.ok) throw new Error(d.error || "送出失敗");
+      Object.assign(o, { total: d.total, payNow: d.payNow, tail: d.tail, saved: true });
+      jngTrack("order_submit", { plan: o.planKey, value: o.total });
+    } catch (e) {
+      o.saved = false; o.saveError = e.message;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = label; }
+    }
     showDone(o);
   }
   const isDesktop = () => matchMedia("(hover: hover) and (pointer: fine)").matches && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
@@ -745,7 +759,7 @@
   function showDone(o) {
     const txt = lineText(o), desk = isDesktop();
     const shortTxt = `你好，我完成了 JINGLE 封面人物預約\n訂單編號：${o.orderNo}\n姓名：${o.name}`;
-    const head = `${C.BACKEND_URL ? "" : `<div class="preview-note">請把訂單傳到官方 LINE，我們確認後會傳送付款連結給你，<b>完成付款才算預約成功</b>。</div>`}
+    const head = `${o.saved ? `<div class="preview-note">我們已收到你的訂單，確認信已寄到 <b>${esc(o.email)}</b>。我們會透過 LINE 傳送付款連結，<b>完成付款才算預約成功</b>。</div>` : `<div class="preview-note">請把訂單傳到官方 LINE，我們確認後會傳送付款連結給你，<b>完成付款才算預約成功</b>。</div>`}
       <p class="hint center">你的訂單編號</p><p class="done-num">${esc(o.orderNo)}</p>`;
     const box = `<details class="copy-d"><summary>查看訂單內容</summary><div class="copybox" id="copyBox">${esc(txt)}</div></details>`;
     $("#doneBody").innerHTML = desk ? `${head}
@@ -753,7 +767,7 @@
       <div class="qr">${qrSvg(lineMsgUrl(shortTxt))}</div>
       <p class="hint center">打開手機相機或 LINE 掃描 QR Code${C.LINE_ID ? "，會自動帶入你的訂單編號，按送出就完成了" : "，加入好友後傳送你的訂單編號"}</p>
       ${C.LINE_ID ? `<p class="hint center">也可以在 LINE 搜尋 ID：<b>${esc(C.LINE_ID)}</b></p>` : ""}
-      <p class="hint center">完整訂單內容也已寄到你的 Email</p>${box}`
+      ${o.saved ? `<p class="hint center">完整訂單內容也已寄到你的 Email</p>` : ""}${box}`
     : `${head}
       <p class="done-lead">最後一步：把訂單傳到官方 LINE，<br>我們會與你確認錄音時段。</p>
       <button type="button" class="btn btn-red btn-block" id="goLine">${C.LINE_ID ? "開啟 LINE，傳送訂單" : "複製訂單資料，前往 LINE"}</button>
