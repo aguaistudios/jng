@@ -199,7 +199,7 @@ function shell(inner, preheader) {
 }
 function header(kicker, title) {
   return '<tr><td style="background:' + C_RED + ';padding:30px 24px 26px;text-align:center">' +
-    '<img src="' + SITE + 'images/jingle-logo.png" width="150" alt="JINGLE COVER" style="display:block;margin:0 auto 18px;border:0">' +
+    '<p style="margin:0 0 16px;font:800 30px/1 Georgia,\'Times New Roman\',serif;letter-spacing:.12em;color:#fff">JINGLE <span style="font-size:13px;letter-spacing:.3em;vertical-align:middle">COVER</span></p>' +
     '<p style="margin:0 0 6px;font:italic 400 13px/1 Georgia,serif;letter-spacing:.24em;color:#f3c9cc">' + kicker + '</p>' +
     '<p style="margin:0;font:800 24px/1.4 ' + SERIF + ';color:#fff;letter-spacing:.08em">' + title + '</p></td></tr>';
 }
@@ -233,27 +233,28 @@ function btn(href, label, bg) {
   return '<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:8px auto 0"><tr><td style="background:' + bg + '">' +
     '<a href="' + href + '" style="display:inline-block;padding:15px 34px;font:700 15px/1 ' + SANS + ';color:#fff;text-decoration:none;letter-spacing:.14em">' + label + '</a></td></tr></table>';
 }
+function lineMsgUrl(o) {
+  const t = '你好，我完成了 JINGLE 封面人物預約\n訂單編號：' + o.orderNo + '\n姓名：' + o.name + '\n想預約錄音拍攝時間';
+  return 'https://line.me/R/oaMessage/' + encodeURIComponent(LINE_ID) + '/?' + encodeURIComponent(t);
+}
 function customerHtml(o) {
-  const lineUrl = 'https://line.me/R/ti/p/' + encodeURIComponent(LINE_ID);
   const inner = header('Reservation Received', '你的封面，已經開始了') +
     '<tr><td style="padding:30px 28px 6px">' +
     '<p style="margin:0 0 14px;font:700 17px/1.7 ' + SERIF + ';color:' + C_INK + '">' + h(o.name) + '，你好：</p>' +
-    '<p style="margin:0;font:400 15px/1.9 ' + SANS + ';color:#3a3430">謝謝你預約〈JINGLE 封面人物〉。我們已經收到你的訂單，接下來會一步一步陪你完成這一期屬於你的封面。</p>' +
+    '<p style="margin:0;font:400 15px/1.9 ' + SANS + ';color:#3a3430">謝謝你預約〈JINGLE 封面人物〉，我們已經收到你的訂單。接下來，你只需要完成<b style="color:' + C_INK + '">錄音拍攝時間的預約</b>就可以了。</p>' +
+    '<p style="margin:14px 0 0;font:500 13px/1.6 ' + SANS + ';color:' + C_MUTED + ';letter-spacing:.06em">訂單編號　' + h(o.orderNo) + '</p>' +
     '</td></tr>' +
-    '<tr><td style="padding:22px 28px 0" align="center"><table role="presentation" cellpadding="0" cellspacing="0" style="border-top:1px solid ' + C_INK + ';border-bottom:1px solid ' + C_INK + ';width:100%"><tr><td align="center" style="padding:16px 0">' +
-    '<p style="margin:0;font:500 11px/1 ' + SANS + ';color:' + C_MUTED + ';letter-spacing:.3em">訂單編號</p>' +
-    '<p style="margin:8px 0 0;font:700 26px/1 Georgia,serif;color:' + C_RED + ';letter-spacing:.1em">' + h(o.orderNo) + '</p></td></tr></table></td></tr>' +
     '<tr><td style="padding:28px 28px 4px"><p style="margin:0 0 16px;font:italic 400 12px/1 Georgia,serif;letter-spacing:.24em;color:' + C_RED + '">NEXT STEPS</p>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
-    step(1, '加入官方 LINE，確認錄音時段', '我們會在 LINE 與你聯繫，約定錄音日期。') +
-    step(2, '完成付款', '確認時段後，我們會傳送付款連結；<b style="color:' + C_INK + '">完成付款才算預約成功</b>。') +
-    step(3, '錄音與拍攝日', '依你的音域量身定 Key，製作人陪你一句一句唱好。') +
-    '</table>' + btn(lineUrl, '加入官方 LINE　' + h(LINE_ID), '#06c755') + '</td></tr>' +
+    step(1, '確認已在 LINE 送出你的訂單編號', '還沒送出的話，按下方按鈕，LINE 會自動帶入你的訂單資訊，按送出就完成了。') +
+    step(2, '預約錄音拍攝時間', '我們會在 LINE 與你約定錄音與拍攝的日期。') +
+    step(3, '錄音當天', '老師會在現場測試你的 Key，幫你找到最適合的音域來錄音。') +
+    '</table>' + btn(lineMsgUrl(o), '開啟 LINE，傳送訂單編號', '#06c755') + '</td></tr>' +
     '<tr><td style="padding:34px 28px 8px"><p style="margin:0 0 6px;font:italic 400 12px/1 Georgia,serif;letter-spacing:.24em;color:' + C_RED + '">YOUR ORDER</p>' +
     orderTable(o) + priceBox(o) + '</td></tr>' +
     '<tr><td style="padding:26px 28px 34px"><p style="margin:0;font:400 13px/1.9 ' + SANS + ';color:' + C_MUTED + '">有任何問題，直接回覆這封信，或在 LINE 留言給我們。</p>' +
     '<p style="margin:18px 0 0;text-align:right;font:500 13px/1 ' + SANS + ';color:' + C_INK + ';letter-spacing:.24em">— JINGLE 編輯部</p></td></tr>';
-  return shell(inner, '已收到你的預約（' + o.orderNo + '），接下來我們會在 LINE 與你確認錄音時段。');
+  return shell(inner, '已收到你的預約，接下來只需要在 LINE 預約錄音拍攝時間。');
 }
 function ownerHtml(o) {
   const url = 'https://aguai.monday.com/boards/' + BOARD_ID + '/pulses/' + o.itemId;
@@ -283,7 +284,7 @@ function mailCustomer(o) {
   MailApp.sendEmail({
     to: o.email, name: 'JINGLE 封面人物', replyTo: prop('NOTIFY_EMAIL'),
     subject: '【JINGLE 封面人物】已收到你的預約｜' + o.orderNo,
-    body: o.name + ' 你好，\n\n謝謝你預約 JINGLE 封面人物，我們已經收到你的訂單。\n接下來我們會透過官方 LINE（' + LINE_ID + '）和你確認錄音時段，並傳送付款連結；完成付款才算預約成功。\n\n' + orderText(o) + '\n\nJINGLE 編輯部',
+    body: o.name + ' 你好，\n\n謝謝你預約 JINGLE 封面人物，我們已經收到你的訂單。\n接下來，你只需要在官方 LINE 完成錄音拍攝時間的預約：\n' + lineMsgUrl(o) + '\n\n' + orderText(o) + '\n\nJINGLE 編輯部',
     htmlBody: customerHtml(o),
   });
 }
