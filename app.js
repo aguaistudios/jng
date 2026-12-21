@@ -760,7 +760,7 @@
   function showDone(o) {
     const txt = lineText(o), desk = isDesktop();
     const shortTxt = `你好，我完成了 JINGLE 封面人物預約\n訂單編號：${o.orderNo}\n姓名：${o.name}`;
-    const head = `${o.saved ? `<div class="preview-note">我們已收到你的訂單，確認信已寄到 <b>${esc(o.email)}</b>。我們會透過 LINE 傳送付款連結，<b>完成付款才算預約成功</b>。</div>` : `<div class="preview-note">請把訂單傳到官方 LINE，我們確認後會傳送付款連結給你，<b>完成付款才算預約成功</b>。</div>`}
+    const head = `${o.saved ? `<div class="preview-note">我們已收到你的訂單，確認信已寄到 <b>${esc(o.email)}</b>。接下來，你只需要在官方 LINE <b>預約錄音拍攝時間</b>就可以了。</div>` : `<div class="preview-note">請把訂單傳到官方 LINE，接下來只需要在 LINE <b>預約錄音拍攝時間</b>就可以了。</div>`}
       <p class="hint center">你的訂單編號</p><p class="done-num">${esc(o.orderNo)}</p>`;
     const box = `<details class="copy-d"><summary>查看訂單內容</summary><div class="copybox" id="copyBox">${esc(txt)}</div></details>`;
     $("#doneBody").innerHTML = desk ? `${head}
