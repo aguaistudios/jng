@@ -1,10 +1,17 @@
 /**
  * JINGLE 封面人物｜接單後台（Google Apps Script）
- * 網站送出訂單 → 檢查資料、重新計算金額 → 建立 monday 訂單 → 簽名存 Google Drive → 寄確認信給客人＋通知你
+ * 網站送出訂單 → 檢查資料、重新計算金額 → 藍新付款 → 付款成功才：建立 monday 訂單、簽名存 Drive、寄確認信＋通知你
+ * （未開啟藍新時：送出即成立訂單）
  *
- * 需要在「專案設定 → 指令碼屬性」新增：
- *   MONDAY_TOKEN   monday 個人 API Token（機密，只放這裡）
- *   NOTIFY_EMAIL   收新訂單通知的信箱，例如 info@aguaistudios.com
+ * 本專案共兩個檔案：Code.gs（這個）＋ CryptoJS.gs（加密工具，照貼即可）
+ *
+ * 「專案設定 → 指令碼屬性」：
+ *   MONDAY_TOKEN       monday 個人 API Token（機密）
+ *   NOTIFY_EMAIL       收新訂單通知的信箱，例如 info@aguaistudios.com
+ *   NEWEBPAY_MODE      test（測試）／live（正式）；空白＝不收款，送出即成立
+ *   NEWEBPAY_MERCHANT  藍新商店代號（例如 MS12345678）
+ *   NEWEBPAY_KEY       藍新 HashKey（機密）
+ *   NEWEBPAY_IV        藍新 HashIV（機密）
  */
 
 const BOARD_ID = 18443973511;
@@ -31,6 +38,8 @@ const COL = {
 
 /* ---------- 網站呼叫 ---------- */
 function doPost(e) {
+  // 藍新付款結果（瀏覽器跳回＋背景通知都會進來）
+  if (e.parameter && e.parameter.TradeInfo) return payResult(e.parameter);
   try {
     const o = JSON.parse(e.postData.contents);
     if (o.website) return json({ ok: true }); // 機器人欄位（正常客人不會填）
@@ -41,21 +50,104 @@ function doPost(e) {
     o.total = r.total; o.payNow = r.payNow; o.tail = r.tail; o.rush = rushLabel(o.wantDate);
     o.beauty = o.payType === '全額';
 
-    const lock = LockService.getScriptLock(); lock.waitLock(20000);
-    try {
-      o.orderNo = nextOrderNo();
-      o.sigUrl = saveSignature(o);
-      o.itemId = createItem(o);
-      addUpdate(o.itemId, orderText(o) + (o.sigUrl ? '\n\n簽名：' + o.sigUrl : ''));
-    } finally { lock.releaseLock(); }
+    if (payOn()) return json({ ok: true, pay: startPayment(o) }); // 先付款，付款成功才成立
 
-    mailCustomer(o); mailOwner(o);
+    finalize(o);
     return json({ ok: true, orderNo: o.orderNo, total: o.total, payNow: o.payNow, tail: o.tail });
   } catch (x) {
     console.error(x);
     return json({ ok: false, error: '系統忙碌，請稍後再試，或直接傳 LINE 給我們' });
   }
 }
+
+/* 訂單成立：給編號、存簽名、建 monday（呼叫前要先上鎖），之後再寄信 */
+function establish(o) {
+  o.orderNo = nextOrderNo();
+  o.sigUrl = saveSignature(o);
+  o.itemId = createItem(o);
+  addUpdate(o.itemId, orderText(o) + (o.paid ? '\n\n【已付款】' + money(o.paidAmt) + '｜藍新交易序號 ' + o.tradeNo + '｜' + o.payTime : '') + (o.sigUrl ? '\n\n簽名：' + o.sigUrl : ''));
+}
+function finalize(o) {
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try { establish(o); } finally { lock.releaseLock(); }
+  mailCustomer(o); mailOwner(o);
+  return o;
+}
+
+/* ---------- 藍新金流（MPG） ---------- */
+function payOn() { return /^(test|live)$/.test(prop('NEWEBPAY_MODE')) && prop('NEWEBPAY_MERCHANT') && prop('NEWEBPAY_KEY') && prop('NEWEBPAY_IV'); }
+function gateway() { return prop('NEWEBPAY_MODE') === 'live' ? 'https://core.newebpay.com/MPG/mpg_gateway' : 'https://ccore.newebpay.com/MPG/mpg_gateway'; }
+function execUrl() { return prop('EXEC_URL') || ScriptApp.getService().getUrl(); }
+function aesEnc(text) {
+  return CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(text), CryptoJS.enc.Utf8.parse(prop('NEWEBPAY_KEY')), { iv: CryptoJS.enc.Utf8.parse(prop('NEWEBPAY_IV')) }).ciphertext.toString(CryptoJS.enc.Hex);
+}
+function aesDec(hex) {
+  return CryptoJS.AES.decrypt({ ciphertext: CryptoJS.enc.Hex.parse(hex) }, CryptoJS.enc.Utf8.parse(prop('NEWEBPAY_KEY')), { iv: CryptoJS.enc.Utf8.parse(prop('NEWEBPAY_IV')) }).toString(CryptoJS.enc.Utf8);
+}
+function tradeSha(info) { return CryptoJS.SHA256('HashKey=' + prop('NEWEBPAY_KEY') + '&' + info + '&HashIV=' + prop('NEWEBPAY_IV')).toString().toUpperCase(); }
+function qs(p) { return Object.keys(p).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(p[k]); }).join('&').replace(/%20/g, '+'); }
+
+function startPayment(o) {
+  // 付款前先暫存訂單（還不算成立、不寄信、不進 monday）
+  const pid = 'P' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyMMddHHmmss') + Math.floor(Math.random() * 900 + 100);
+  o.pid = pid; o.createdAt = new Date().toISOString();
+  getFolder('JINGLE 封面人物｜待付款').createFile(pid + '.json', JSON.stringify(o), 'application/json');
+  const info = qs({
+    MerchantID: prop('NEWEBPAY_MERCHANT'), RespondType: 'JSON', TimeStamp: String(Math.floor(Date.now() / 1000)), Version: prop('NEWEBPAY_VERSION') || '2.0',
+    MerchantOrderNo: pid, Amt: String(o.payNow), ItemDesc: 'JINGLE 封面人物｜' + PLANS[o.planKey].name + '（' + (o.payType === '訂金' ? '訂金' : '全額') + '）',
+    Email: o.email, EmailModify: '0', LoginType: '0', CREDIT: '1',
+    ReturnURL: execUrl(), NotifyURL: execUrl(), ClientBackURL: SITE,
+  });
+  const ti = aesEnc(info);
+  return { action: gateway(), MerchantID: prop('NEWEBPAY_MERCHANT'), TradeInfo: ti, TradeSha: tradeSha(ti), Version: prop('NEWEBPAY_VERSION') || '2.0' };
+}
+
+function payResult(p) {
+  let back = SITE + '?payfail=1', verified = false;
+  try {
+    if (p.TradeSha !== tradeSha(p.TradeInfo)) throw new Error('TradeSha 不符');
+    verified = true;
+    const d = JSON.parse(aesDec(p.TradeInfo));
+    const r = d.Result || {};
+    if (d.Status !== 'SUCCESS') {
+      back = SITE + '?payfail=' + encodeURIComponent(d.Message || '付款未完成');
+    } else {
+      const lock = LockService.getScriptLock(); lock.waitLock(25000);
+      let o, fresh = false;
+      try {
+        const it = getFolder('JINGLE 封面人物｜待付款').getFilesByName(r.MerchantOrderNo + '.json');
+        if (!it.hasNext()) throw new Error('找不到暫存訂單 ' + r.MerchantOrderNo);
+        const f = it.next();
+        o = JSON.parse(f.getBlob().getDataAsString());
+        if (!o.orderNo) { // 同一筆只成立一次（瀏覽器跳回與背景通知都會進來）
+          if (Number(r.Amt) !== Number(o.payNow)) throw new Error('金額不符 ' + r.Amt + ' / ' + o.payNow);
+          o.paid = true; o.paidAmt = Number(r.Amt); o.tradeNo = r.TradeNo || ''; o.payTime = r.PayTime || '';
+          establish(o); fresh = true;
+          f.setContent(JSON.stringify(o));
+        }
+      } finally { lock.releaseLock(); }
+      if (fresh) { mailCustomer(o); mailOwner(o); }
+      back = SITE + '?paid=' + encodeURIComponent(o.orderNo);
+    }
+  } catch (x) {
+    console.error(x);
+    if (verified) notifyError(String(x)); // 只有藍新真的送來的資料出錯才通知
+  }
+  // Apps Script 頁面在框架內，自動跳轉可能被瀏覽器擋，所以同時放一顆大按鈕
+  const ok = back.indexOf('?paid=') > -1, safe = back.replace(/"/g, '&quot;');
+  return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<div style="font-family:sans-serif;text-align:center;padding:60px 24px;background:#faf7f2;min-height:100vh;box-sizing:border-box">' +
+    '<p style="font-size:44px;margin:0">' + (ok ? '✅' : '⚠️') + '</p>' +
+    '<p style="font-size:20px;font-weight:700;margin:12px 0 8px;color:#1c1917">' + (ok ? '付款成功，預約完成！' : '付款沒有完成') + '</p>' +
+    '<p style="font-size:14px;color:#7d746b;margin:0 0 28px">' + (ok ? '確認信已寄到你的 Email' : '訂單尚未成立，可以回到網站重新付款') + '</p>' +
+    '<a href="' + safe + '" target="_top" style="display:inline-block;background:#a81e28;color:#fff;text-decoration:none;font-weight:700;padding:16px 36px;letter-spacing:.1em">回到網站</a></div>' +
+    '<script>try{window.top.location.href=' + JSON.stringify(back) + ';}catch(e){}</script>').setTitle('JINGLE 封面人物').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+function notifyError(msg) {
+  const to = prop('NOTIFY_EMAIL'); if (!to) return;
+  MailApp.sendEmail(to, '⚠️ JINGLE 封面人物：付款結果處理失敗', msg + '\n\n請到藍新後台確認這筆交易，並檢查 Drive「JINGLE 封面人物｜待付款」資料夾。');
+}
+
 function doGet() { return json({ ok: true, service: 'JINGLE 封面人物後台' }); }
 function json(x) { return ContentService.createTextOutput(JSON.stringify(x)).setMimeType(ContentService.MimeType.JSON); }
 
@@ -220,8 +312,8 @@ function priceBox(o) {
     '<tr><td style="padding:16px 18px;font:500 13px/1.6 ' + SANS + ';color:' + C_MUTED + ';letter-spacing:.08em">訂單總額</td>' +
     '<td align="right" style="padding:16px 18px;font:800 24px/1 Georgia,serif;color:' + C_INK + '">' + money2(o.total) + '</td></tr>' +
     (dep
-      ? '<tr><td colspan="2" style="padding:0 18px 16px;font:500 13px/1.8 ' + SANS + ';color:' + C_INK + '">本次付訂金 <b style="color:' + C_RED + '">' + money2(o.payNow) + '</b>　｜　交件前付尾款 ' + money2(o.tail) + '</td></tr>'
-      : '<tr><td colspan="2" style="padding:0 18px 16px;font:500 13px/1.8 ' + SANS + ';color:' + C_INK + '">一次付清 <b style="color:' + C_RED + '">' + money2(o.payNow) + '</b>　｜　🎁 贈「美肌救星」</td></tr>') +
+      ? '<tr><td colspan="2" style="padding:0 18px 16px;font:500 13px/1.8 ' + SANS + ';color:' + C_INK + '">' + (o.paid ? '已付訂金' : '本次付訂金') + ' <b style="color:' + C_RED + '">' + money2(o.payNow) + '</b>　｜　交件前付尾款 ' + money2(o.tail) + '</td></tr>'
+      : '<tr><td colspan="2" style="padding:0 18px 16px;font:500 13px/1.8 ' + SANS + ';color:' + C_INK + '">' + (o.paid ? '已付清' : '一次付清') + ' <b style="color:' + C_RED + '">' + money2(o.payNow) + '</b>　｜　🎁 贈「美肌救星」</td></tr>') +
     '</table>';
 }
 function step(n, t, d) {
@@ -241,7 +333,7 @@ function customerHtml(o) {
   const inner = header('Reservation Received', '你的封面，已經開始了') +
     '<tr><td style="padding:30px 28px 6px">' +
     '<p style="margin:0 0 14px;font:700 17px/1.7 ' + SERIF + ';color:' + C_INK + '">' + h(o.name) + '，你好：</p>' +
-    '<p style="margin:0;font:400 15px/1.9 ' + SANS + ';color:#3a3430">謝謝你預約〈JINGLE 封面人物〉，我們已經收到你的訂單。接下來，你只需要完成<b style="color:' + C_INK + '">錄音拍攝時間的預約</b>就可以了。</p>' +
+    '<p style="margin:0;font:400 15px/1.9 ' + SANS + ';color:#3a3430">謝謝你預約〈JINGLE 封面人物〉，' + (o.paid ? '付款已完成，你的預約正式成立。' : '我們已經收到你的訂單。') + '接下來，你只需要完成<b style="color:' + C_INK + '">錄音拍攝時間的預約</b>就可以了。</p>' +
     '<p style="margin:14px 0 0;font:500 13px/1.6 ' + SANS + ';color:' + C_MUTED + ';letter-spacing:.06em">訂單編號　' + h(o.orderNo) + '</p>' +
     '</td></tr>' +
     '<tr><td style="padding:28px 28px 4px"><p style="margin:0 0 16px;font:italic 400 12px/1 Georgia,serif;letter-spacing:.24em;color:' + C_RED + '">NEXT STEPS</p>' +
@@ -270,6 +362,7 @@ function ownerHtml(o) {
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
     row('電話', '<a href="tel:' + h(o.phone) + '" style="color:' + C_INK + '">' + h(o.phone) + '</a>') +
     row('Email', '<a href="mailto:' + h(o.email) + '" style="color:' + C_INK + '">' + h(o.email) + '</a>') +
+    (o.paid ? row('付款', '<b style="color:#0a8a3a">已付 ' + money2(o.paidAmt) + '</b><br><span style="font-size:12px;color:' + C_MUTED + '">藍新 ' + h(o.tradeNo) + '｜' + h(o.payTime) + '</span>') : '') +
     row('LINE', h(o.lineName)) + (o.ig ? row('IG', h(o.ig)) : '') + (o.city ? row('縣市', h(o.city)) : '') +
     '</table></td></tr>' +
     '<tr><td style="padding:22px 28px 6px"><p style="margin:0 0 6px;font:italic 400 12px/1 Georgia,serif;letter-spacing:.24em;color:' + C_RED + '">ORDER</p>' +
@@ -283,7 +376,7 @@ function ownerHtml(o) {
 function mailCustomer(o) {
   MailApp.sendEmail({
     to: o.email, name: 'JINGLE 封面人物', replyTo: prop('NOTIFY_EMAIL'),
-    subject: '【JINGLE 封面人物】已收到你的預約｜' + o.orderNo,
+    subject: '【JINGLE 封面人物】' + (o.paid ? '付款成功，預約完成' : '已收到你的預約') + '｜' + o.orderNo,
     body: o.name + ' 你好，\n\n謝謝你預約 JINGLE 封面人物，我們已經收到你的訂單。\n接下來，你只需要在官方 LINE 完成錄音拍攝時間的預約：\n' + lineMsgUrl(o) + '\n\n' + orderText(o) + '\n\nJINGLE 編輯部',
     htmlBody: customerHtml(o),
   });
@@ -292,7 +385,7 @@ function mailOwner(o) {
   const to = prop('NOTIFY_EMAIL'); if (!to) return;
   MailApp.sendEmail({
     to: to, name: 'JINGLE 封面人物後台',
-    subject: '🆕 新訂單 ' + o.orderNo + '｜' + o.name + '｜' + PLANS[o.planKey].name + '｜' + money(o.total),
+    subject: (o.paid ? '💳 已付款 ' : '🆕 新訂單 ') + o.orderNo + '｜' + o.name + '｜' + PLANS[o.planKey].name + '｜' + money(o.total),
     body: orderText(o) + '\n\nmonday：https://aguai.monday.com/boards/' + BOARD_ID + '/pulses/' + o.itemId + (o.sigUrl ? '\n簽名：' + o.sigUrl : ''),
     htmlBody: ownerHtml(o),
   });

@@ -223,7 +223,7 @@
     $("#flowCount").textContent = `${n} / ${TOTAL_STEPS}`;
     $("#flowBar").style.width = (n / TOTAL_STEPS) * 100 + "%";
     $("#prevBtn").textContent = n === 1 ? "返回" : "上一步";
-    $("#nextBtn").textContent = n === TOTAL_STEPS ? "確認送出訂單" : "下一步";
+    $("#nextBtn").textContent = n === TOTAL_STEPS ? (C.PAYMENT ? "確認並前往付款" : "確認送出訂單") : "下一步";
     $("#flowErr").hidden = true;
     form.scrollTop = 0;
     if (n === 5) { renderReceipt(); renderAdjust(); requestAnimationFrame(sizeCanvas); }
@@ -737,6 +737,12 @@
       const res = await fetch(C.BACKEND_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(o) });
       const d = await res.json();
       if (!d.ok) throw new Error(d.error || "送出失敗");
+      if (d.pay) { // 藍新刷卡：付款成功後訂單才成立、才寄信通知
+        jngTrack("begin_checkout", { plan: o.planKey, value: o.total });
+        if (btn) btn.textContent = "前往安全付款頁…";
+        try { sessionStorage.setItem("jngPending", JSON.stringify({ name: o.name, email: o.email, planKey: o.planKey, total: d.total, payNow: d.payNow })); } catch {}
+        goPay(d.pay); return;
+      }
       Object.assign(o, { orderNo: d.orderNo || o.orderNo, total: d.total, payNow: d.payNow, tail: d.tail, saved: true });
       jngTrack("order_submit", { plan: o.planKey, value: o.total });
     } catch (e) {
@@ -745,6 +751,27 @@
       if (btn) { btn.disabled = false; btn.textContent = label; }
     }
     showDone(o);
+  }
+  function goPay(p) {
+    const f = document.createElement("form");
+    f.method = "POST"; f.action = p.action;
+    ["MerchantID", "TradeInfo", "TradeSha", "Version"].forEach((k) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = p[k]; f.appendChild(i); });
+    document.body.appendChild(f); f.submit();
+  }
+  // 從藍新付款頁回來：?paid=JNG-10002 或 ?payfail=原因
+  function payReturn() {
+    const q = new URLSearchParams(location.search);
+    if (!q.has("paid") && !q.has("payfail")) return;
+    let pend = {}; try { pend = JSON.parse(sessionStorage.getItem("jngPending") || "{}"); } catch {}
+    history.replaceState(null, "", location.pathname + location.hash);
+    if (q.has("paid")) {
+      try { sessionStorage.removeItem("jngPending"); } catch {}
+      jngTrack("purchase", { plan: pend.planKey, value: pend.payNow });
+      showDone(Object.assign({ saved: true, paid: true, orderNo: q.get("paid") }, pend));
+    } else {
+      const why = q.get("payfail");
+      alert("付款沒有完成" + (why && why !== "1" ? "（" + why + "）" : "") + "，訂單尚未成立。\n你可以重新送出訂單再付款一次，或傳 LINE 給我們協助。");
+    }
   }
   const isDesktop = () => matchMedia("(hover: hover) and (pointer: fine)").matches && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   const lineMsgUrl = (text) => C.LINE_ID ? `https://line.me/R/oaMessage/${encodeURIComponent(C.LINE_ID)}/?${encodeURIComponent(text)}` : C.LINE_URL;
@@ -758,11 +785,12 @@
     catch { const rg = document.createRange(); rg.selectNodeContents($("#copyBox")); const s = getSelection(); s.removeAllRanges(); s.addRange(rg); try { return document.execCommand("copy"); } catch { return false; } }
   }
   function showDone(o) {
-    const txt = lineText(o), desk = isDesktop();
+    const desk = isDesktop();
     const shortTxt = `你好，我完成了 JINGLE 封面人物預約\n訂單編號：${o.orderNo}\n姓名：${o.name}`;
-    const head = `${o.saved ? `<div class="preview-note">我們已收到你的訂單，確認信已寄到 <b>${esc(o.email)}</b>。接下來，你只需要在官方 LINE <b>預約錄音拍攝時間</b>就可以了。</div>` : `<div class="preview-note">請把訂單傳到官方 LINE，接下來只需要在 LINE <b>預約錄音拍攝時間</b>就可以了。</div>`}
+    const head = `${o.paid ? `<div class="preview-note">✅ <b>付款成功，預約完成！</b>確認信已寄到你的 Email${o.email ? ` <b>${esc(o.email)}</b>` : ""}。接下來，你只需要在官方 LINE <b>預約錄音拍攝時間</b>就可以了。</div>` : o.saved ? `<div class="preview-note">我們已收到你的訂單，確認信已寄到 <b>${esc(o.email)}</b>。接下來，你只需要在官方 LINE <b>預約錄音拍攝時間</b>就可以了。</div>` : `<div class="preview-note">請把訂單傳到官方 LINE，接下來只需要在 LINE <b>預約錄音拍攝時間</b>就可以了。</div>`}
       <p class="hint center">你的訂單編號</p><p class="done-num">${esc(o.orderNo)}</p>`;
-    const box = `<details class="copy-d"><summary>查看訂單內容</summary><div class="copybox" id="copyBox">${esc(txt)}</div></details>`;
+    const txt = o.paid ? shortTxt : lineText(o);
+    const box = o.paid ? "" : `<details class="copy-d"><summary>查看訂單內容</summary><div class="copybox" id="copyBox">${esc(txt)}</div></details>`;
     $("#doneBody").innerHTML = desk ? `${head}
       <p class="done-lead">最後一步：用手機加入官方 LINE，<br>我們會與你確認錄音時段。</p>
       <div class="qr">${qrSvg(lineMsgUrl(shortTxt))}</div>
@@ -773,6 +801,7 @@
       <p class="done-lead">最後一步：把訂單傳到官方 LINE，<br>我們會與你確認錄音時段。</p>
       <button type="button" class="btn btn-red btn-block" id="goLine">${C.LINE_ID ? "開啟 LINE，傳送訂單" : "複製訂單資料，前往 LINE"}</button>
       <p class="hint center">${C.LINE_ID ? "LINE 會自動帶入訂單內容，按送出就完成了" : "到 LINE 對話框長按「貼上」，按送出就完成了"}</p>${box}`;
+    const mh = $("#doneModal .modal-head b"); if (mh) mh.textContent = o.paid ? "預約完成" : "訂單已建立";
     openModal($("#doneModal"));
     $("#goLine")?.addEventListener("click", async () => {
       await copyText(txt);
@@ -780,4 +809,5 @@
       setTimeout(() => { location.href = lineMsgUrl(txt); }, 400);
     });
   }
+  payReturn();
 }
