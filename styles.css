@@ -1060,3 +1060,7 @@ button{font-family:inherit}
 .foot-jg{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px auto 10px;padding-top:22px;border-top:1px solid #3a332e;max-width:260px}
 .foot-jg span{font-size:11px;letter-spacing:.3em;color:#7d746b}
 .foot-jg .jg-logo{width:150px;color:#e9c7cb}
+/* v35：見怪娛樂 logo */
+.ag-logo{display:block;height:auto}
+.team-ag{width:min(170px,44vw);margin:30px auto 20px}
+.foot-jg .ag-logo{width:130px}
