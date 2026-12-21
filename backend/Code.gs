@@ -43,6 +43,7 @@ function doPost(e) {
 
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
+      o.orderNo = nextOrderNo();
       o.sigUrl = saveSignature(o);
       o.itemId = createItem(o);
       addUpdate(o.itemId, orderText(o) + (o.sigUrl ? '\n\n簽名：' + o.sigUrl : ''));
@@ -57,6 +58,14 @@ function doPost(e) {
 }
 function doGet() { return json({ ok: true, service: 'JINGLE 封面人物後台' }); }
 function json(x) { return ContentService.createTextOutput(JSON.stringify(x)).setMimeType(ContentService.MimeType.JSON); }
+
+/* ---------- 訂單編號：JNG-10001、JNG-10002…（依序，不會重複） ---------- */
+function nextOrderNo() {
+  const p = PropertiesService.getScriptProperties();
+  const n = (parseInt(p.getProperty('ORDER_SEQ'), 10) || 0) + 1;
+  p.setProperty('ORDER_SEQ', String(n));
+  return 'JNG-' + (10000 + n);
+}
 
 /* ---------- 檢查與計算 ---------- */
 function validate(o) {
@@ -131,7 +140,7 @@ function createItem(o) {
 
   const d = monday(
     'mutation ($b: ID!, $g: String!, $n: String!, $v: JSON!) { create_item(board_id: $b, group_id: $g, item_name: $n, column_values: $v, create_labels_if_missing: true) { id } }',
-    { b: BOARD_ID, g: GROUP_ID, n: o.orderNo + '｜' + o.name, v: JSON.stringify(v) }
+    { b: BOARD_ID, g: GROUP_ID, n: o.orderNo + ' ' + o.name, v: JSON.stringify(v) }
   );
   return d.create_item.id;
 }
@@ -289,7 +298,7 @@ function mailOwner(o) {
 }
 /* 預覽：在 Apps Script 選 previewMail 執行，會用假資料寄兩封樣本信到 NOTIFY_EMAIL（不會建立 monday 訂單） */
 function previewMail() {
-  const o = { orderNo: 'JC-PREVIEW', name: '王小明', phone: '0912345678', email: prop('NOTIFY_EMAIL'), lineName: '小明', ig: '@xiaoming', city: '台北市',
+  const o = { orderNo: 'JNG-10001', name: '王小明', phone: '0912345678', email: prop('NOTIFY_EMAIL'), lineName: '小明', ig: '@xiaoming', city: '台北市',
     planKey: 'story', forWho: '唱給家人', songTitle: '後來', songUrl: 'https://youtu.be/', skill: '還行普通', worry: '怕唱不好', story: '想唱給媽媽聽', note: '',
     extended: true, chorus: 0, gift: true, community: false, dayType: '平日', wantDate: '2027-03-01', payType: '訂金', source: ['朋友推薦'], public: '可公開', itemId: '0', sigUrl: '' };
   const r = price(o); o.total = r.total; o.payNow = r.payNow; o.tail = r.tail; o.rush = rushLabel(o.wantDate);

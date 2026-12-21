@@ -699,9 +699,10 @@
   $("#sigClear").addEventListener("click", () => { ctx.clearRect(0, 0, cv.width, cv.height); hasInk = false; });
 
   /* ========== 送出 ========== */
+  // 暫時編號（只在後台連不上、改走 LINE 時使用）；正式編號 JNG-10001 起由後台依序產生
   function orderNo() {
     const d = new Date();
-    return `JC${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(Math.floor(Math.random() * 1000)).padStart(3, "0")}`;
+    return `JNG-T${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}${String(Math.floor(Math.random() * 100)).padStart(2, "0")}`;
   }
   function buildOrder() {
     const r = calc(), fd = new FormData(form);
@@ -736,7 +737,7 @@
       const res = await fetch(C.BACKEND_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(o) });
       const d = await res.json();
       if (!d.ok) throw new Error(d.error || "送出失敗");
-      Object.assign(o, { total: d.total, payNow: d.payNow, tail: d.tail, saved: true });
+      Object.assign(o, { orderNo: d.orderNo || o.orderNo, total: d.total, payNow: d.payNow, tail: d.tail, saved: true });
       jngTrack("order_submit", { plan: o.planKey, value: o.total });
     } catch (e) {
       o.saved = false; o.saveError = e.message;
