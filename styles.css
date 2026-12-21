@@ -1054,3 +1054,9 @@ button{font-family:inherit}
 .what-is li+li{border-left:1px solid var(--line)}
 .what-is b{font:800 clamp(15px,4.2vw,19px)/1.3 var(--serif);letter-spacing:.08em;color:var(--red)}
 .what-is span{font:500 11.5px/1.5 var(--sans);color:var(--ink-2);letter-spacing:.04em}
+/* v34：見怪不怪（客製化歌曲）logo */
+.jg-logo{aspect-ratio:900/327;background:currentColor;-webkit-mask:url(images/jgbg-logo.png) center/contain no-repeat;mask:url(images/jgbg-logo.png) center/contain no-repeat}
+.team-jg{width:min(190px,50vw);margin:30px auto 18px;color:var(--ink)}
+.foot-jg{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px auto 10px;padding-top:22px;border-top:1px solid #3a332e;max-width:260px}
+.foot-jg span{font-size:11px;letter-spacing:.3em;color:#7d746b}
+.foot-jg .jg-logo{width:150px;color:#e9c7cb}
