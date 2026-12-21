@@ -165,13 +165,117 @@ function orderText(o) {
     o.worry ? '最擔心的問題：' + o.worry : '', o.story ? '故事：' + o.story : '', o.note ? '備註：' + o.note : '',
   ].filter(Boolean).join('\n');
 }
+/* ---------- HTML 信件（雜誌風格；所有客人輸入都先跳脫） ---------- */
+const SITE = 'https://aguaistudios.github.io/jng/';
+const C_RED = '#a81e28', C_INK = '#1c1917', C_IVORY = '#faf7f2', C_PAPER = '#f1ece4', C_LINE = '#e3dcd1', C_MUTED = '#7d746b';
+const SERIF = "'Noto Serif TC','Songti TC','PMingLiU',serif", SANS = "'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+function h(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function addsList(o) { return [o.extended && '加長版（3:00）', o.chorus && '多人合唱 ' + o.chorus + ' 人', o.gift && '倒數禮物頁', o.community && '登上 Jingle 社群', o.dayType === '週末' && '週末錄音'].filter(Boolean); }
+function row(k, v) {
+  return '<tr><td style="padding:11px 0;border-bottom:1px solid ' + C_LINE + ';font:500 13px/1.6 ' + SANS + ';color:' + C_MUTED + ';letter-spacing:.08em;width:96px;vertical-align:top">' + k +
+    '</td><td style="padding:11px 0;border-bottom:1px solid ' + C_LINE + ';font:500 15px/1.6 ' + SANS + ';color:' + C_INK + '">' + v + '</td></tr>';
+}
+function money2(n) { return 'NT$' + Number(n).toLocaleString('en-US'); }
+function shell(inner, preheader) {
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>' +
+    '<body style="margin:0;padding:0;background:' + C_PAPER + '">' +
+    '<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + h(preheader) + '</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C_PAPER + '"><tr><td align="center" style="padding:28px 12px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:' + C_IVORY + '">' + inner +
+    '<tr><td style="background:' + C_INK + ';padding:28px 24px;text-align:center">' +
+    '<img src="' + SITE + 'images/aguai-logo-light.png" width="88" alt="見怪娛樂" style="display:block;margin:0 auto 12px;border:0">' +
+    '<p style="margin:0;font:500 11px/1.8 ' + SANS + ';color:#9d948a;letter-spacing:.14em">JINGLE 封面人物｜見怪娛樂 × 阿怪總監<br>' +
+    '<a href="' + SITE + '" style="color:#9d948a">aguaistudios.github.io/jng</a></p></td></tr>' +
+    '</table></td></tr></table></body></html>';
+}
+function header(kicker, title) {
+  return '<tr><td style="background:' + C_RED + ';padding:30px 24px 26px;text-align:center">' +
+    '<img src="' + SITE + 'images/jingle-logo.png" width="150" alt="JINGLE COVER" style="display:block;margin:0 auto 18px;border:0">' +
+    '<p style="margin:0 0 6px;font:italic 400 13px/1 Georgia,serif;letter-spacing:.24em;color:#f3c9cc">' + kicker + '</p>' +
+    '<p style="margin:0;font:800 24px/1.4 ' + SERIF + ';color:#fff;letter-spacing:.08em">' + title + '</p></td></tr>';
+}
+function orderTable(o) {
+  const adds = addsList(o);
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+    row('方案', '<b>' + h(PLANS[o.planKey].name) + '</b>') +
+    row('加購', adds.length ? h(adds.join('、')) : '無') +
+    row('唱給誰', h(o.forWho)) +
+    row('歌曲', h(o.songTitle || '') + (o.songUrl ? ' <a href="' + h(o.songUrl) + '" style="color:' + C_RED + '">連結</a>' : '')) +
+    row('錄音日', h(o.dayType)) +
+    row('希望完成', h(o.wantDate) + '<span style="color:' + C_MUTED + ';font-size:13px">（' + h(o.rush) + '）</span>') +
+    '</table>';
+}
+function priceBox(o) {
+  const dep = o.payType === '訂金';
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;border:1px solid ' + C_INK + '">' +
+    '<tr><td style="padding:16px 18px;font:500 13px/1.6 ' + SANS + ';color:' + C_MUTED + ';letter-spacing:.08em">訂單總額</td>' +
+    '<td align="right" style="padding:16px 18px;font:800 24px/1 Georgia,serif;color:' + C_INK + '">' + money2(o.total) + '</td></tr>' +
+    (dep
+      ? '<tr><td colspan="2" style="padding:0 18px 16px;font:500 13px/1.8 ' + SANS + ';color:' + C_INK + '">本次付訂金 <b style="color:' + C_RED + '">' + money2(o.payNow) + '</b>　｜　交件前付尾款 ' + money2(o.tail) + '</td></tr>'
+      : '<tr><td colspan="2" style="padding:0 18px 16px;font:500 13px/1.8 ' + SANS + ';color:' + C_INK + '">一次付清 <b style="color:' + C_RED + '">' + money2(o.payNow) + '</b>　｜　🎁 贈「美肌救星」</td></tr>') +
+    '</table>';
+}
+function step(n, t, d) {
+  return '<tr><td width="44" valign="top" style="padding:0 0 16px"><div style="width:30px;height:30px;border-radius:50%;background:' + C_RED + ';color:#fff;text-align:center;font:700 14px/30px Georgia,serif">' + n + '</div></td>' +
+    '<td valign="top" style="padding:3px 0 16px"><p style="margin:0;font:700 15px/1.5 ' + SERIF + ';color:' + C_INK + '">' + t + '</p>' +
+    '<p style="margin:2px 0 0;font:400 13px/1.7 ' + SANS + ';color:' + C_MUTED + '">' + d + '</p></td></tr>';
+}
+function btn(href, label, bg) {
+  return '<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:8px auto 0"><tr><td style="background:' + bg + '">' +
+    '<a href="' + href + '" style="display:inline-block;padding:15px 34px;font:700 15px/1 ' + SANS + ';color:#fff;text-decoration:none;letter-spacing:.14em">' + label + '</a></td></tr></table>';
+}
+function customerHtml(o) {
+  const lineUrl = 'https://line.me/R/ti/p/' + encodeURIComponent(LINE_ID);
+  const inner = header('Reservation Received', '你的封面，已經開始了') +
+    '<tr><td style="padding:30px 28px 6px">' +
+    '<p style="margin:0 0 14px;font:700 17px/1.7 ' + SERIF + ';color:' + C_INK + '">' + h(o.name) + '，你好：</p>' +
+    '<p style="margin:0;font:400 15px/1.9 ' + SANS + ';color:#3a3430">謝謝你預約〈JINGLE 封面人物〉。我們已經收到你的訂單，接下來會一步一步陪你完成這一期屬於你的封面。</p>' +
+    '</td></tr>' +
+    '<tr><td style="padding:22px 28px 0" align="center"><table role="presentation" cellpadding="0" cellspacing="0" style="border-top:1px solid ' + C_INK + ';border-bottom:1px solid ' + C_INK + ';width:100%"><tr><td align="center" style="padding:16px 0">' +
+    '<p style="margin:0;font:500 11px/1 ' + SANS + ';color:' + C_MUTED + ';letter-spacing:.3em">訂單編號</p>' +
+    '<p style="margin:8px 0 0;font:700 26px/1 Georgia,serif;color:' + C_RED + ';letter-spacing:.1em">' + h(o.orderNo) + '</p></td></tr></table></td></tr>' +
+    '<tr><td style="padding:28px 28px 4px"><p style="margin:0 0 16px;font:italic 400 12px/1 Georgia,serif;letter-spacing:.24em;color:' + C_RED + '">NEXT STEPS</p>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+    step(1, '加入官方 LINE，確認錄音時段', '我們會在 LINE 與你聯繫，約定錄音日期。') +
+    step(2, '完成付款', '確認時段後，我們會傳送付款連結；<b style="color:' + C_INK + '">完成付款才算預約成功</b>。') +
+    step(3, '錄音與拍攝日', '依你的音域量身定 Key，製作人陪你一句一句唱好。') +
+    '</table>' + btn(lineUrl, '加入官方 LINE　' + h(LINE_ID), '#06c755') + '</td></tr>' +
+    '<tr><td style="padding:34px 28px 8px"><p style="margin:0 0 6px;font:italic 400 12px/1 Georgia,serif;letter-spacing:.24em;color:' + C_RED + '">YOUR ORDER</p>' +
+    orderTable(o) + priceBox(o) + '</td></tr>' +
+    '<tr><td style="padding:26px 28px 34px"><p style="margin:0;font:400 13px/1.9 ' + SANS + ';color:' + C_MUTED + '">有任何問題，直接回覆這封信，或在 LINE 留言給我們。</p>' +
+    '<p style="margin:18px 0 0;text-align:right;font:500 13px/1 ' + SANS + ';color:' + C_INK + ';letter-spacing:.24em">— JINGLE 編輯部</p></td></tr>';
+  return shell(inner, '已收到你的預約（' + o.orderNo + '），接下來我們會在 LINE 與你確認錄音時段。');
+}
+function ownerHtml(o) {
+  const url = 'https://aguai.monday.com/boards/' + BOARD_ID + '/pulses/' + o.itemId;
+  const inner = header('New Order', '新訂單 ' + h(o.orderNo)) +
+    '<tr><td style="padding:26px 28px 6px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ' + C_INK + '"><tr>' +
+    '<td style="padding:16px 18px"><p style="margin:0;font:800 20px/1.4 ' + SERIF + ';color:' + C_INK + '">' + h(o.name) + '</p>' +
+    '<p style="margin:4px 0 0;font:500 13px/1.6 ' + SANS + ';color:' + C_MUTED + '">' + h(PLANS[o.planKey].name) + '｜' + h(o.rush) + '</p></td>' +
+    '<td align="right" style="padding:16px 18px"><p style="margin:0;font:800 22px/1 Georgia,serif;color:' + C_RED + '">' + money2(o.total) + '</p>' +
+    '<p style="margin:6px 0 0;font:500 12px/1 ' + SANS + ';color:' + C_MUTED + '">' + h(o.payType) + (o.payType === '訂金' ? ' ' + money2(o.payNow) : '') + '</p></td></tr></table>' +
+    btn(url, '在 monday 開啟訂單', C_INK) + '</td></tr>' +
+    '<tr><td style="padding:22px 28px 6px"><p style="margin:0 0 6px;font:italic 400 12px/1 Georgia,serif;letter-spacing:.24em;color:' + C_RED + '">CONTACT</p>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
+    row('電話', '<a href="tel:' + h(o.phone) + '" style="color:' + C_INK + '">' + h(o.phone) + '</a>') +
+    row('Email', '<a href="mailto:' + h(o.email) + '" style="color:' + C_INK + '">' + h(o.email) + '</a>') +
+    row('LINE', h(o.lineName)) + (o.ig ? row('IG', h(o.ig)) : '') + (o.city ? row('縣市', h(o.city)) : '') +
+    '</table></td></tr>' +
+    '<tr><td style="padding:22px 28px 6px"><p style="margin:0 0 6px;font:italic 400 12px/1 Georgia,serif;letter-spacing:.24em;color:' + C_RED + '">ORDER</p>' +
+    orderTable(o) + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + row('歌唱能力', h(o.skill)) +
+    (o.worry ? row('最擔心', h(o.worry)) : '') + (o.story ? row('故事', h(o.story).replace(/\n/g, '<br>')) : '') + (o.note ? row('備註', h(o.note).replace(/\n/g, '<br>')) : '') +
+    row('從何得知', h((o.source || []).join('、') || '—')) + row('公開', h(o.public)) +
+    (o.sigUrl ? row('簽名', '<a href="' + h(o.sigUrl) + '" style="color:' + C_RED + '">查看簽名檔</a>') : '') +
+    '</table></td></tr><tr><td style="padding:10px 28px 30px"></td></tr>';
+  return shell(inner, o.name + '｜' + PLANS[o.planKey].name + '｜' + money2(o.total));
+}
 function mailCustomer(o) {
   MailApp.sendEmail({
     to: o.email, name: 'JINGLE 封面人物', replyTo: prop('NOTIFY_EMAIL'),
     subject: '【JINGLE 封面人物】已收到你的預約｜' + o.orderNo,
-    body: o.name + ' 你好，\n\n謝謝你預約 JINGLE 封面人物，我們已經收到你的訂單。\n' +
-      '接下來我們會透過官方 LINE（' + LINE_ID + '）和你確認錄音時段，並傳送付款連結；完成付款才算預約成功。\n\n' +
-      '──────── 訂單內容 ────────\n' + orderText(o) + '\n\n有任何問題，直接回覆這封信或傳 LINE 給我們。\nJINGLE 編輯部',
+    body: o.name + ' 你好，\n\n謝謝你預約 JINGLE 封面人物，我們已經收到你的訂單。\n接下來我們會透過官方 LINE（' + LINE_ID + '）和你確認錄音時段，並傳送付款連結；完成付款才算預約成功。\n\n' + orderText(o) + '\n\nJINGLE 編輯部',
+    htmlBody: customerHtml(o),
   });
 }
 function mailOwner(o) {
@@ -180,7 +284,16 @@ function mailOwner(o) {
     to: to, name: 'JINGLE 封面人物後台',
     subject: '🆕 新訂單 ' + o.orderNo + '｜' + o.name + '｜' + PLANS[o.planKey].name + '｜' + money(o.total),
     body: orderText(o) + '\n\nmonday：https://aguai.monday.com/boards/' + BOARD_ID + '/pulses/' + o.itemId + (o.sigUrl ? '\n簽名：' + o.sigUrl : ''),
+    htmlBody: ownerHtml(o),
   });
+}
+/* 預覽：在 Apps Script 選 previewMail 執行，會用假資料寄兩封樣本信到 NOTIFY_EMAIL（不會建立 monday 訂單） */
+function previewMail() {
+  const o = { orderNo: 'JC-PREVIEW', name: '王小明', phone: '0912345678', email: prop('NOTIFY_EMAIL'), lineName: '小明', ig: '@xiaoming', city: '台北市',
+    planKey: 'story', forWho: '唱給家人', songTitle: '後來', songUrl: 'https://youtu.be/', skill: '還行普通', worry: '怕唱不好', story: '想唱給媽媽聽', note: '',
+    extended: true, chorus: 0, gift: true, community: false, dayType: '平日', wantDate: '2027-03-01', payType: '訂金', source: ['朋友推薦'], public: '可公開', itemId: '0', sigUrl: '' };
+  const r = price(o); o.total = r.total; o.payNow = r.payNow; o.tail = r.tail; o.rush = rushLabel(o.wantDate);
+  mailCustomer(o); mailOwner(o);
 }
 function prop(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
 
