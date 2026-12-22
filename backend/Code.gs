@@ -23,7 +23,11 @@ const PLANS = {
   cover: { name: '封面人物', price: 15000, tail: 3000 },
   story: { name: '封面人物＋深度專訪', price: 29999, tail: 5000 },
 };
-const ADDON = { extended: 6500, chorus: 3500, gift: 2000, community: 3500, weekend: 1500 };
+const ADDON = { extended: 6500, chorus: 3900, gift: 2000, community: 3500, weekend: 1500 };
+const PRIVATE_FEE = 6000;                       // 作品不公開：保密資訊流程費
+const NORMAL_DAYS = 45, RUSH_MIN_DAYS = 30;     // 45 天以上正常件；最快 30 天
+const RUSH_FEE_MIN = 4500, RUSH_FEE_MAX = 18000; // 44 天 → 30 天，等比例
+const FLEX = { fromMonths: 3, toMonths: 5, discount: 300 };
 
 // monday 欄位 ID
 const COL = {
@@ -33,7 +37,7 @@ const COL = {
   phone: 'phone_mma0fxx6', email: 'email_mma0b0p2', lineName: 'text_mma0sh5s', ig: 'text_mma0sd8v', city: 'text_mma0jmpj',
   forWho: 'color_mma0zgxx', song: 'link_mma0cate', skill: 'color_mma06q0e', worry: 'long_text_mma03hgy',
   story: 'long_text_mma0rma5', note: 'long_text_mma0a9nf', source: 'dropdown_mma0tndt', public: 'color_mma0jk1d',
-  status: 'color_mma0kgdz',
+  status: 'color_mma0kgdz', recDates: 'text_mma93dm4', occasion: 'text_mma9qkap',
 };
 
 /* ---------- 網站呼叫 ---------- */
@@ -47,7 +51,7 @@ function doPost(e) {
     if (err) return json({ ok: false, error: err });
 
     const r = price(o);
-    o.total = r.total; o.payNow = r.payNow; o.tail = r.tail; o.rush = rushLabel(o.wantDate);
+    o.total = r.total; o.payNow = r.payNow; o.tail = r.tail; o.rush = rushLabel(o);
     o.beauty = o.payType === '全額';
 
     if (payOn()) return json({ ok: true, pay: startPayment(o) }); // 先付款，付款成功才成立
@@ -168,6 +172,13 @@ function validate(o) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)) return 'Email 格式不正確';
   if (!o.signature || o.signature.indexOf('data:image/png;base64,') !== 0) return '缺少簽名';
   if (o.signature.length > 800000) return '簽名檔過大';
+  if (o.dateMode !== 'flex' && o.dateMode !== 'date') return '缺少：交件方式';
+  if (o.dateMode === 'date') {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.wantDate)) return '缺少：希望完成日期';
+    if (daysUntil(o.wantDate) < RUSH_MIN_DAYS - 1) return '完成日期最快為 ' + RUSH_MIN_DAYS + ' 天後';
+  }
+  o.recDates = (Array.isArray(o.recDates) ? o.recDates : []).filter(function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v); }).slice(0, 5);
+  if (!o.recDates.length) return '缺少：錄音候選日';
   return '';
 }
 function price(o) {
@@ -180,12 +191,27 @@ function price(o) {
   if (o.gift) t += ADDON.gift;
   if (o.community) t += ADDON.community;
   if (o.dayType === '週末') t += ADDON.weekend;
+  if (o.public === '不公開') t += PRIVATE_FEE;
+  o.rushFee = o.dateMode === 'date' ? rushFee(daysUntil(o.wantDate)) : 0;
+  t += o.rushFee;
+  if (o.dateMode === 'flex') t -= FLEX.discount;
   const dep = o.payType === '訂金';
   return { total: t, payNow: dep ? t - p.tail : t, tail: dep ? p.tail : 0 };
 }
-function rushLabel(want) {
-  const d = Math.ceil((new Date(want + 'T00:00:00+08:00') - new Date()) / 86400000);
-  return d <= 20 ? '急件 20天內' : d <= 44 ? '急件 21～44天' : '正常件';
+// 距今天數（台灣時間）
+function daysUntil(v) {
+  const t = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+  return Math.round((new Date(v + 'T00:00:00Z') - new Date(t + 'T00:00:00Z')) / 86400000);
+}
+function rushFee(days) {
+  if (days >= NORMAL_DAYS || days < RUSH_MIN_DAYS - 1) return 0;
+  days = Math.max(RUSH_MIN_DAYS, days);
+  const top = NORMAL_DAYS - 1, k = (top - days) / (top - RUSH_MIN_DAYS);
+  return Math.round((RUSH_FEE_MIN + k * (RUSH_FEE_MAX - RUSH_FEE_MIN)) / 100) * 100;
+}
+function rushLabel(o) {
+  if (o.dateMode === 'flex') return '彈性交件';
+  return o.rushFee ? '急件' : '正常件';
 }
 
 /* ---------- monday ---------- */
@@ -200,7 +226,7 @@ function monday(query, variables) {
   return body.data;
 }
 function createItem(o) {
-  const adds = [o.extended && '加長版（3:00）', o.chorus && '多人合唱', o.gift && '倒數禮物頁', o.community && '登上 Jingle 社群', o.rush !== '正常件' && '加急'].filter(Boolean);
+  const adds = [o.extended && '加長版（3:00）', o.chorus && '多人合唱', o.gift && '倒數禮物頁', o.community && '登上 Jingle 社群', o.rush === '急件' && '加急', o.public === '不公開' && '保密資訊流程', o.dateMode === 'flex' && '彈性交件折扣'].filter(Boolean);
   const v = {};
   v[COL.orderNo] = o.orderNo;
   v[COL.plan] = { label: PLANS[o.planKey].name };
@@ -229,6 +255,8 @@ function createItem(o) {
   if (o.source && o.source.length) v[COL.source] = { labels: o.source };
   v[COL.public] = { label: o.public };
   v[COL.status] = { label: '待排錄音' };
+  v[COL.recDates] = o.recDates.join('、');
+  if (o.occasion) v[COL.occasion] = o.occasion;
 
   const d = monday(
     'mutation ($b: ID!, $g: String!, $n: String!, $v: JSON!) { create_item(board_id: $b, group_id: $g, item_name: $n, column_values: $v, create_labels_if_missing: true) { id } }',
@@ -255,12 +283,14 @@ function getFolder(name) {
 /* ---------- 信件 ---------- */
 function money(n) { return 'NT$' + Number(n).toLocaleString('en-US'); }
 function orderText(o) {
-  const adds = [o.extended && '加長版（3:00）', o.chorus && '多人合唱 ' + o.chorus + ' 人', o.gift && '倒數禮物頁', o.community && '登上 Jingle 社群', o.dayType === '週末' && '週末錄音'].filter(Boolean);
+  const adds = [o.extended && '加長版', o.chorus && '多人合唱 ' + o.chorus + ' 人', o.gift && '倒數禮物頁', o.community && '登上 JINGLE 社群', o.dayType === '週末' && '週末錄音'].filter(Boolean);
   return [
     '訂單編號：' + o.orderNo, '姓名：' + o.name, '電話：' + o.phone, 'Email：' + o.email, 'LINE 名稱：' + o.lineName,
     '方案：' + PLANS[o.planKey].name, '加購：' + (adds.length ? adds.join('、') : '無'),
     '唱給誰：' + o.forWho, '歌曲：' + (o.songTitle || '') + (o.songUrl ? '（' + o.songUrl + '）' : ''), '歌唱能力：' + o.skill,
-    '希望錄音日：' + o.dayType, '希望完成日期：' + o.wantDate + '（' + o.rush + '）',
+    '錄音候選日（' + o.dayType + '）：' + o.recDates.join('、'),
+    o.dateMode === 'flex' ? '交件：彈性交件 ' + (o.flexFrom || '') + ' ～ ' + o.wantDate + '（折 ' + FLEX.discount + '）' : '希望完成日期：' + o.wantDate + '（' + o.rush + (o.rushFee ? ' ＋' + o.rushFee : '') + '｜' + (o.occasion || '') + '）',
+    o.public === '不公開' ? '作品不公開：＋保密資訊流程費 ' + PRIVATE_FEE : '',
     '付款方式：' + o.payType + (o.payType === '訂金' ? '（本次 ' + money(o.payNow) + '／尾款 ' + money(o.tail) + '）' : '（贈美肌救星）'),
     '訂單總額：' + money(o.total),
     o.worry ? '最擔心的問題：' + o.worry : '', o.story ? '故事：' + o.story : '', o.note ? '備註：' + o.note : '',
@@ -271,7 +301,7 @@ const SITE = 'https://aguaistudios.github.io/jng/';
 const C_RED = '#a81e28', C_INK = '#1c1917', C_IVORY = '#faf7f2', C_PAPER = '#f1ece4', C_LINE = '#e3dcd1', C_MUTED = '#7d746b';
 const SERIF = "'Noto Serif TC','Songti TC','PMingLiU',serif", SANS = "'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
 function h(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function addsList(o) { return [o.extended && '加長版（3:00）', o.chorus && '多人合唱 ' + o.chorus + ' 人', o.gift && '倒數禮物頁', o.community && '登上 Jingle 社群', o.dayType === '週末' && '週末錄音'].filter(Boolean); }
+function addsList(o) { return [o.extended && '加長版', o.chorus && '多人合唱 ' + o.chorus + ' 人', o.gift && '倒數禮物頁', o.community && '登上 JINGLE 社群', o.dayType === '週末' && '週末錄音', o.public === '不公開' && '保密資訊流程'].filter(Boolean); }
 function row(k, v) {
   return '<tr><td style="padding:11px 0;border-bottom:1px solid ' + C_LINE + ';font:500 13px/1.6 ' + SANS + ';color:' + C_MUTED + ';letter-spacing:.08em;width:96px;vertical-align:top">' + k +
     '</td><td style="padding:11px 0;border-bottom:1px solid ' + C_LINE + ';font:500 15px/1.6 ' + SANS + ';color:' + C_INK + '">' + v + '</td></tr>';
@@ -302,8 +332,9 @@ function orderTable(o) {
     row('加購', adds.length ? h(adds.join('、')) : '無') +
     row('唱給誰', h(o.forWho)) +
     row('歌曲', h(o.songTitle || '') + (o.songUrl ? ' <a href="' + h(o.songUrl) + '" style="color:' + C_RED + '">連結</a>' : '')) +
-    row('錄音日', h(o.dayType)) +
-    row('希望完成', h(o.wantDate) + '<span style="color:' + C_MUTED + ';font-size:13px">（' + h(o.rush) + '）</span>') +
+    row('錄音候選日', h(o.dayType) + '｜' + h((o.recDates || []).join('、'))) +
+    (o.dateMode === 'flex' ? row('交件', '彈性交件 ' + h(o.flexFrom) + ' ～ ' + h(o.wantDate)) :
+      row('希望完成', h(o.wantDate) + '<span style="color:' + C_MUTED + ';font-size:13px">（' + h(o.rush) + (o.occasion ? '｜' + h(o.occasion) : '') + '）</span>')) +
     '</table>';
 }
 function priceBox(o) {
@@ -394,8 +425,8 @@ function mailOwner(o) {
 function previewMail() {
   const o = { orderNo: 'JNG-10001', name: '王小明', phone: '0912345678', email: prop('NOTIFY_EMAIL'), lineName: '小明', ig: '@xiaoming', city: '台北市',
     planKey: 'story', forWho: '唱給家人', songTitle: '後來', songUrl: 'https://youtu.be/', skill: '還行普通', worry: '怕唱不好', story: '想唱給媽媽聽', note: '',
-    extended: true, chorus: 0, gift: true, community: false, dayType: '平日', wantDate: '2027-03-01', payType: '訂金', source: ['朋友推薦'], public: '可公開', itemId: '0', sigUrl: '' };
-  const r = price(o); o.total = r.total; o.payNow = r.payNow; o.tail = r.tail; o.rush = rushLabel(o.wantDate);
+    extended: true, chorus: 0, gift: true, community: false, dayType: '平日', dateMode: 'date', wantDate: '2027-03-01', occasion: '生日', recDates: ['2027-01-12', '2027-01-14', '2027-01-19'], payType: '訂金', source: ['朋友推薦'], public: '可公開', itemId: '0', sigUrl: '' };
+  const r = price(o); o.total = r.total; o.payNow = r.payNow; o.tail = r.tail; o.rush = rushLabel(o);
   mailCustomer(o); mailOwner(o);
 }
 function prop(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }

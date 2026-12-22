@@ -1064,3 +1064,56 @@ button{font-family:inherit}
 .ag-logo{display:block;height:auto}
 .team-ag{width:min(170px,44vw);margin:30px auto 20px}
 .foot-jg .ag-logo{width:130px}
+
+/* ===== v36：選項更像按鈕、交件／錄音日、最後確認頁 ===== */
+.chips span{gap:10px;padding:0 18px 0 14px;background:#fff;border-color:#d6cec2;box-shadow:0 2px 0 #e3dcd1;transition:transform .12s,box-shadow .12s,border-color .12s}
+.chips span::before{content:"";flex:none;width:16px;height:16px;border:1.5px solid #b9b0a4;border-radius:50%;background:#fff;box-sizing:border-box}
+.chips input[type=checkbox]+span::before{border-radius:3px}
+.chips span:hover{border-color:var(--ink);transform:translateY(-1px);box-shadow:0 3px 0 #d6cec2}
+.chips input:checked+span{box-shadow:none;transform:none}
+.chips input:checked+span::before{border:4.5px solid #fff;background:var(--red)}
+.chips input[type=checkbox]:checked+span::before{border:0;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center/12px no-repeat}
+.chips input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+.chips::before{content:"點選一項";display:block;width:100%;font-size:12px;color:var(--mute);letter-spacing:.08em;margin-bottom:-2px}
+.chips:has(input[type=checkbox])::before{content:"可複選"!important}
+.chips:has(input:checked)::before{visibility:hidden}
+
+.flex-offer{border:1.5px dashed var(--red);background:#fff;padding:14px 16px;margin:-6px 0 22px;font-size:14px;line-height:1.7}
+.flex-offer p{margin:0 0 10px}
+.flex-offer .btn{min-height:44px;font-size:14px}
+#flexBox{margin:-8px 0 26px}
+#flexBox small{color:#4f6e4a}
+.cal-multi .cal-grid button.ok{background:#eef5ec;color:#2d5a28}
+.cal-multi .cal-grid button.sel{background:var(--ink)!important}
+.rec-picked{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.rec-picked .rp{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;font-size:13px;padding:6px 6px 6px 12px}
+.rec-picked .rp button{border:0;background:none;color:#cfc8bf;font-size:13px;cursor:pointer;width:28px;height:28px}
+.rec-picked .rp-left{align-self:center;font-size:13px;color:var(--red);font-weight:700}
+
+.receipt-cap{margin:0 0 6px;font:italic 400 13px var(--latin);letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.adjust{margin:0 -20px 28px;padding:26px 20px 22px;background:var(--dark);color:#f3eee6;position:relative}
+.adjust::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:repeating-linear-gradient(90deg,var(--red) 0 14px,transparent 14px 22px)}
+.adj-k{margin:0 0 4px;font:italic 500 13px var(--latin);letter-spacing:.24em;color:#e7a3a8}
+.adj-h{margin:0 0 8px;font:800 21px/1.45 var(--serif);color:#fff}
+.adj-lead{margin:0 0 16px;font-size:14px;line-height:1.7;color:#cfc8bf}
+.adj-lead b{color:#fff}
+.adjust .ups{display:grid;gap:10px}
+.adjust .up{background:#26211e;border:1px solid #3a332e;padding:14px 14px 12px;margin:0}
+.adjust .up b{color:#fff;font:700 16px/1.4 var(--serif)}
+.adjust .up p{color:#bdb5ab;font-size:13px;line-height:1.6;margin:4px 0 10px}
+.adjust .up .up-tag{display:inline-block;margin:0 0 6px;padding:2px 8px;background:var(--red);color:#fff;font-size:11px;letter-spacing:.12em}
+.adjust .up-plan{border-color:#a8822f;background:#2c251b}
+.adjust .up-plan .up-tag{background:#a8822f}
+.up-add{width:100%;min-height:46px;border:1.5px solid #f3eee6;background:transparent;color:#fff;font:700 15px var(--sans);letter-spacing:.08em;cursor:pointer;transition:background .15s,color .15s}
+.up-add:hover{background:#f3eee6;color:var(--ink)}
+.adjust .adj-list{border-top:1px solid #3a332e;margin-top:16px}
+.adjust .adj-cap{color:#9d948a}
+.adjust .adj-row{border-bottom-color:#3a332e;color:#f3eee6}
+.adjust .adj-row .linklike{color:#e7a3a8}
+.adjust .adj-step button{color:#fff;border-color:#5a524b;background:none}
+.adj-more{margin-top:14px;font-size:14px;color:#cfc8bf}
+.adj-more summary{cursor:pointer;padding:6px 0}
+.adjust .adj-plan{background:#26211e;border-color:#3a332e;color:#f3eee6}
+.adjust .adj-plan span{color:#bdb5ab}
+.adjust .adj-plan.on{border-color:#e7a3a8;background:#3a1f21;box-shadow:none}
+@media (min-width:700px){.adjust{margin:0 0 28px;padding:28px 26px 24px}.adjust .ups{grid-template-columns:repeat(2,minmax(0,1fr))}}

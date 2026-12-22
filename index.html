@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Chiron+Sung+HK:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2612220046">
+<link rel="stylesheet" href="styles.css?v=2612220109">
 </head>
 <body>
 
@@ -176,7 +176,7 @@
         </div></div>
       </article>
     </div>
-    <p class="plans-note">每件作品都用心製作，製作期 45 天起，實際時程會依檔期與你確認。</p>
+    <p class="plans-note">每件作品都用心製作，製作期 45 天起；也可選擇急件或彈性交件。</p>
   </div>
 </section>
 
@@ -307,7 +307,7 @@
           <option>台北市</option><option>新北市</option><option>基隆市</option><option>桃園市</option><option>新竹市</option><option>新竹縣</option><option>苗栗縣</option><option>台中市</option><option>彰化縣</option><option>南投縣</option><option>雲林縣</option><option>嘉義市</option><option>嘉義縣</option><option>台南市</option><option>高雄市</option><option>屏東縣</option><option>宜蘭縣</option><option>花蓮縣</option><option>台東縣</option><option>澎湖縣</option><option>金門縣</option><option>連江縣</option><option>海外</option>
         </select>
       </label>
-      <div class="f">你從哪裡知道我們？（可複選）
+      <div class="f">你從哪裡知道我們？
         <div class="chips sm">
           <label><input type="checkbox" name="source" value="阿怪總監／客製化歌曲 IG"><span>阿怪總監／客製化歌曲 IG</span></label>
           <label><input type="checkbox" name="source" value="JINGLE 平台 IG"><span>JINGLE 平台 IG</span></label>
@@ -319,7 +319,7 @@
       <div class="f">作品是否可公開？ <i>*</i>
         <div class="chips sm">
           <label><input type="radio" name="public" value="可公開" required><span>可公開（本方案價格）</span></label>
-          <label><input type="radio" name="public" value="不公開"><span>不公開（需另洽顧問報價）</span></label>
+          <label><input type="radio" name="public" value="不公開"><span>不公開（＋6,000 保密資訊流程費）</span></label>
         </div>
       </div>
     </section>
@@ -328,31 +328,56 @@
     <section class="step" data-step="4" hidden>
       <p class="step-sm">步驟 4</p>
       <h2>加購與付款</h2>
-      <div class="f">希望在哪天錄音？ <i>*</i>
+      <div class="f">希望什麼時候收到作品？ <i>*</i>
+        <div class="opts two">
+          <label class="opt"><input type="radio" name="dateMode" value="date" required><span><b>指定完成日期</b><small>建議 60 天以上，製作最從容</small></span></label>
+          <label class="opt"><input type="radio" name="dateMode" value="flex"><span><b>不急，彈性交件</b><em>－300</em><small>3～5 個月內完成</small></span></label>
+        </div>
+      </div>
+      <div id="dateBox" hidden>
+        <div class="f">選擇希望完成日期 <i>*</i>
+          <input type="hidden" name="wantDate">
+          <div class="cal" id="cal"></div>
+          <p class="cal-legend"><span class="lg-off">無法選擇</span><span class="lg-rush">急件（30～44 天）</span><span class="lg-ok">正常件（45 天以上）</span></p>
+        </div>
+        <div id="rushBox" class="rush" hidden></div>
+        <label class="f" id="occasionF">這天是特別的日子嗎？ <i>*</i>
+          <select name="occasion">
+            <option value="">請選擇</option>
+            <option>無特定需求</option><option>生日</option><option>紀念日</option><option>求婚／婚禮</option><option>節日（情人節、母親節等）</option><option>其他</option>
+          </select></label>
+        <label class="f" id="occasionOtherF" hidden>是什麼日子？ <i>*</i><input name="occasionOther" placeholder="例如：畢業典禮、退休"></label>
+        <div class="flex-offer" id="flexOffer" hidden>
+          <p><b>沒有特定日子？改選彈性交件，現折 NT$300</b><br>交給我們在 3～5 個月內安排完成，系統會幫你指定交件區間。</p>
+          <button type="button" class="btn btn-ghost" id="toFlex">改為彈性交件，折 300</button>
+        </div>
+      </div>
+      <div id="flexBox" class="rush ok" hidden></div>
+
+      <h3 class="sub-h">錄音日期</h3>
+      <div class="f">偏好平日或週末？ <i>*</i>
         <div class="opts two">
           <label class="opt"><input type="radio" name="dayType" value="平日" required checked><span><b>平日</b><small>週一～週五</small></span></label>
           <label class="opt"><input type="radio" name="dayType" value="週末"><span><b>週末</b><em>＋1,500</em></span></label>
         </div>
-        <span class="hint">付款後，我們會請你在官方 LINE 選擇 2～3 個候選時段。</span>
       </div>
-      <div class="f">希望完成日期 <i>*</i>
-        <span class="hint">製作期 45 天起，實際時程依檔期與你確認。</span>
-        <input type="hidden" name="wantDate">
-        <div class="cal" id="cal"></div>
-        <p class="cal-legend"><span class="lg-off">無法選擇</span><span class="lg-rush">急件：45 天內（需先聯繫）</span><span class="lg-ok">可選擇</span></p>
+      <div class="f" id="recF">選 3 個你可以錄音的日期 <i>*</i>
+        <span class="hint" id="recHint">先選好交件時間，這裡才會出現可選日期。可再多選 2 個備用日。</span>
+        <div class="cal cal-multi" id="recCal" hidden></div>
+        <div class="rec-picked" id="recPicked"></div>
+        <span class="hint">我們會依檔期為你媒合時間，確認後用 LINE 通知你。</span>
       </div>
-      <div id="rushBox" class="rush" hidden></div>
 
       <h3 class="sub-h">加購（可不選）</h3>
       <p class="hint add-hint">想讓作品更完整，可以在這裡加選。</p>
       <div class="adds">
         <div class="add">
           <label class="add-main"><input type="checkbox" name="extended"><span class="box"></span>
-            <span class="add-txt"><b>加長版</b><small>音樂檔改為 3 分鐘完整版，影片維持 60 秒</small></span><em>＋6,500</em></label>
+            <span class="add-txt"><b>加長版</b><small>含：歌曲延長／錄音時間延長 30 分鐘</small></span><em>＋6,500</em></label>
         </div>
         <div class="add">
           <label class="add-main"><input type="checkbox" name="chorusOn"><span class="box"></span>
-            <span class="add-txt"><b>多人合唱</b><small>家人、朋友、另一半一起唱</small></span><em>＋3,500／人</em></label>
+            <span class="add-txt"><b>多人合唱</b><small>含：多一人錄音／錄音多 30 分鐘／歌曲演唱配置協助</small></span><em>＋3,900／人</em></label>
           <div class="add-extra" id="chorusExtra" hidden>
             <span>加入人數</span>
             <div class="stepper"><button type="button" data-step-btn="-1" aria-label="減少">−</button><input name="chorus" type="number" value="0" min="0" max="6" readonly aria-label="合唱人數"><button type="button" data-step-btn="1" aria-label="增加">＋</button></div>
@@ -365,7 +390,7 @@
         </div>
         <div class="add">
           <label class="add-main"><input type="checkbox" name="community"><span class="box"></span>
-            <span class="add-txt"><b>登上 Jingle 社群！</b><small>與喜愛的藝人一起登上版面吧！</small></span><em>＋3,500</em></label>
+            <span class="add-txt"><b>登上 JINGLE 社群！</b><small>與喜愛的藝人一起登上 IG 版面吧！置頂 Reels 頁面 10 日</small></span><em>＋3,500</em></label>
         </div>
       </div>
 
@@ -384,7 +409,8 @@
     <!-- 5 確認 -->
     <section class="step" data-step="5" hidden>
       <p class="step-sm">步驟 5</p>
-      <h2>確認訂單</h2>
+      <h2>最後確認你的訂單</h2>
+      <p class="receipt-cap">訂單明細</p>
       <div class="receipt" id="receipt"></div>
       <div class="adjust" id="adjust"></div>
       <div class="rules">
@@ -583,9 +609,9 @@
   </div>
 </div>
 
-<script src="config.js?v=2612220046"></script>
-<script src="contract.js?v=2612220046"></script>
-<script src="vendor/qrcode.js?v=2612220046"></script>
-<script src="app.js?v=2612220046"></script>
+<script src="config.js?v=2612220109"></script>
+<script src="contract.js?v=2612220109"></script>
+<script src="vendor/qrcode.js?v=2612220109"></script>
+<script src="app.js?v=2612220109"></script>
 </body>
 </html>

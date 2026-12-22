@@ -2,7 +2,7 @@
   const C = window.JNG_CONFIG;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const money = (n) => "NT$" + n.toLocaleString("en-US");
+  const money = (n) => (n < 0 ? "－NT$" : "NT$") + Math.abs(n).toLocaleString("en-US");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const form = $("#orderForm");
 
@@ -29,12 +29,12 @@
   ];
   const FAQ = [
     ["我不太會唱歌，可以嗎？", "當然可以！我們的客人幾乎都是素人。錄音當天，老師會依你的音域調整 Key，現場一句一句帶你唱，後製也會專業修音。你只要帶著想唱的心情來就好。"],
-    ["從下單到收到作品，需要多久？", "每件作品都用心製作，製作期 45 天起，實際時程會依檔期與你確認。有急件需求，請先聯繫我們確認檔期。"],
+    ["從下單到收到作品，需要多久？", "每件作品都用心製作，製作期 45 天起；30～44 天可選急件（依天數加收 NT$4,500～18,000），也可以選擇 3～5 個月的彈性交件現折 NT$300。有其他需求，請聯繫我們確認檔期。"],
     ["錄音當天要準備什麼？要錄多久？", "請先把副歌旋律和歌詞聽熟、唱熟（現場可以看歌詞）。因為要拍封面影片，建議特別打扮，穿明亮色系，避免全黑。錄音加拍攝約 2 小時，深度專訪方案約 2.5 小時。"],
     ["可以指定任何歌嗎？", "可以！只要作品不做商業用途，任何歌曲都能選。如果作品會用於商業用途（例如品牌宣傳、廣告、營利活動），請在下單前告訴我們。商業使用需要另外確認版權授權，我們會協助你評估。"],
     ["歌曲確認後還能換嗎？", "歌曲確認後即無法更換。如需更換，需額外支付重新開案費用。下單前，請先在表單上播放確認，是不是你想要的那首。"],
     ["可以改期或取消嗎？", "錄音日 14 天前可以申請改期一次。錄音日 14 天內取消，或當天未到且未通知，將收取 $3,800 的費用。詳細規範請見製作同意書。"],
-    ["可以多人一起唱嗎？", "可以！每多一人加購 NT$3,500，適合情侶、家人、朋友一起登上封面。"],
+    ["可以多人一起唱嗎？", "可以！每多一人加購 NT$3,900（含多一人錄音、錄音多 30 分鐘與演唱配置協助），適合情侶、家人、朋友一起登上封面。"],
     ["作品可以公開到社群嗎？", "作品是你的，你可以分享給任何人。請注意：翻唱歌曲公開在社群平台上，可能因版權偵測被靜音或限制。"],
     ["錄音室在哪裡？", "我們位於台北市捷運圓山站與民權西路站之間。錄音室採預約制，完成預約後會告知詳細地址。"],
     ["付款方式有哪些？可以分期嗎？", "以信用卡付款為主，可分期 3～6 期。"],
@@ -320,46 +320,115 @@
   /* ========== 日期與急件 ========== */
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  const tmr = new Date(today); tmr.setDate(today.getDate() + 1);
-  const calEl = $("#cal"), WD = "日一二三四五六";
-  let calY = today.getFullYear(), calM = today.getMonth();
+  const parseD = (v) => { const [y, m, d] = v.split("-").map(Number); return new Date(y, m - 1, d); };
+  const addDays = (n) => { const d = new Date(today); d.setDate(d.getDate() + n); return d; };
+  const addMonths = (n) => { const d = new Date(today); d.setMonth(d.getMonth() + n); return d; };
+  const WD = "日一二三四五六";
+  const fmtD = (v) => { const d = parseD(v); return `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`; };
   const dayDiff = (d) => Math.round((d - today) / 86400000);
-  function renderCal() {
-    const first = new Date(calY, calM, 1), n = new Date(calY, calM + 1, 0).getDate(), sel = form.wantDate.value;
-    const atStart = calY === today.getFullYear() && calM === today.getMonth();
-    let cells = "";
-    for (let i = 0; i < first.getDay(); i++) cells += "<span></span>";
-    for (let d = 1; d <= n; d++) {
-      const dt = new Date(calY, calM, d), v = ymd(dt), diff = dayDiff(dt);
-      const cls = diff < 1 ? "off" : diff < C.NORMAL_DAYS ? "rush" : "ok";
-      cells += `<button type="button" class="${cls}${v === sel ? " sel" : ""}" data-d="${v}" ${diff < 1 ? "disabled" : ""} aria-label="${calM + 1}月${d}日${cls === "rush" ? "（急件）" : ""}">${d}</button>`;
-    }
-    calEl.innerHTML = `<div class="cal-head"><button type="button" data-cal="-1" aria-label="上個月" ${atStart ? "disabled" : ""}>‹</button>
-        <b>${calY} 年 ${calM + 1} 月</b><button type="button" data-cal="1" aria-label="下個月">›</button></div>
-      <div class="cal-grid">${[...WD].map((w) => `<i>${w}</i>`).join("")}${cells}</div>
-      <p class="cal-sel">${sel ? (() => { const [y, m, d] = sel.split("-").map(Number); return `已選擇：${y} 年 ${m} 月 ${d} 日（週${WD[new Date(y, m - 1, d).getDay()]}）`; })() : "請點選日期"}</p>`;
+  // 急件費：44 天 ＋4,500 → 30 天 ＋18,000，依天數等比例（取整到百位）
+  function rushFee(days) {
+    if (days >= C.NORMAL_DAYS || days < C.RUSH_MIN_DAYS) return 0;
+    const top = C.NORMAL_DAYS - 1, k = (top - days) / (top - C.RUSH_MIN_DAYS);
+    return Math.round((C.RUSH_FEE_MIN + k * (C.RUSH_FEE_MAX - C.RUSH_FEE_MIN)) / 100) * 100;
   }
-  calEl.addEventListener("click", (e) => {
-    const nav = e.target.closest("[data-cal]");
-    if (nav) { calM += +nav.dataset.cal; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } renderCal(); return; }
-    const b = e.target.closest("button[data-d]"); if (!b || b.disabled) return;
-    form.wantDate.value = b.dataset.d; clearInvalid(calEl); $("#flowErr").hidden = true;
-    renderCal(); update();
+  // 小日曆：single＝交件日；multi＝錄音候選日
+  function makeCal(el, opt) {
+    let y = today.getFullYear(), m = today.getMonth();
+    const api = {
+      render() {
+        const { min, max } = opt.range();
+        if (min && new Date(y, m + 1, 0) < min) { y = min.getFullYear(); m = min.getMonth(); }
+        const first = new Date(y, m, 1), n = new Date(y, m + 1, 0).getDate(), sel = opt.selected();
+        const atStart = !min || (y === min.getFullYear() && m === min.getMonth()) || new Date(y, m, 1) <= today;
+        const atEnd = max && y === max.getFullYear() && m === max.getMonth();
+        let cells = "";
+        for (let i = 0; i < first.getDay(); i++) cells += "<span></span>";
+        for (let d = 1; d <= n; d++) {
+          const dt = new Date(y, m, d), v = ymd(dt), cls = opt.cls(dt);
+          cells += `<button type="button" class="${cls}${sel.includes(v) ? " sel" : ""}" data-d="${v}" ${cls === "off" ? "disabled" : ""}>${d}</button>`;
+        }
+        el.innerHTML = `<div class="cal-head"><button type="button" data-cal="-1" aria-label="上個月" ${atStart ? "disabled" : ""}>‹</button>
+            <b>${y} 年 ${m + 1} 月</b><button type="button" data-cal="1" aria-label="下個月" ${atEnd ? "disabled" : ""}>›</button></div>
+          <div class="cal-grid">${[...WD].map((w) => `<i>${w}</i>`).join("")}${cells}</div>${opt.foot ? opt.foot() : ""}`;
+      },
+      jump(d) { y = d.getFullYear(); m = d.getMonth(); },
+    };
+    el.addEventListener("click", (e) => {
+      const nav = e.target.closest("[data-cal]");
+      if (nav) { m += +nav.dataset.cal; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } api.render(); return; }
+      const b = e.target.closest("button[data-d]"); if (!b || b.disabled) return;
+      opt.pick(b.dataset.d); clearInvalid(el); $("#flowErr").hidden = true; update();
+    });
+    return api;
+  }
+  const calEl = $("#cal"), recEl = $("#recCal");
+  const wantCal = makeCal(calEl, {
+    range: () => ({ min: addDays(C.RUSH_MIN_DAYS) }),
+    selected: () => [form.wantDate.value].filter(Boolean),
+    cls: (dt) => { const d = dayDiff(dt); return d < C.RUSH_MIN_DAYS ? "off" : d < C.NORMAL_DAYS ? "rush" : "ok"; },
+    pick: (v) => { form.wantDate.value = v; },
+    foot: () => `<p class="cal-sel">${form.wantDate.value ? `已選擇：${form.wantDate.value.replace(/-/g, " / ")}（週${WD[parseD(form.wantDate.value).getDay()]}）` : "請點選日期"}</p>`,
   });
-  renderCal();
-  let rushTier = null;
+  wantCal.jump(addDays(C.SUGGEST_DAYS));
+  let recDates = [];
+  // 錄音可選區間：最早 15 天後；最晚＝交件日（彈性交件取區間起點）前 7 天
+  function recRange() {
+    const due = form.dateMode.value === "flex" ? addMonths(C.FLEX.fromMonths) : form.wantDate.value ? parseD(form.wantDate.value) : null;
+    if (!due) return { min: null, max: null };
+    const max = new Date(due); max.setDate(max.getDate() - C.REC.beforeDue);
+    return { min: addDays(C.REC.minDays), max };
+  }
+  const recOk = (dt) => {
+    const { min, max } = recRange(); if (!min || dt < min || dt > max) return false;
+    const we = dt.getDay() === 0 || dt.getDay() === 6;
+    return form.dayType.value === "週末" ? we : !we;
+  };
+  function recNeed() { // 區間內可選日不足 3 天時，最少需求跟著降低
+    const { min, max } = recRange(); if (!min) return C.REC.need;
+    let n = 0; for (let d = new Date(min); d <= max && n < C.REC.need; d.setDate(d.getDate() + 1)) if (recOk(d)) n++;
+    return Math.max(1, n);
+  }
+  const recCal = makeCal(recEl, {
+    range: recRange,
+    selected: () => recDates,
+    cls: (dt) => (recOk(dt) ? "ok" : "off"),
+    pick: (v) => {
+      if (recDates.includes(v)) recDates = recDates.filter((x) => x !== v);
+      else if (recDates.length < C.REC.max) recDates = [...recDates, v].sort();
+    },
+  });
+  $("#recPicked").addEventListener("click", (e) => { const x = e.target.closest("[data-rm]"); if (!x) return; recDates = recDates.filter((v) => v !== x.dataset.rm); update(); });
+  $("#toFlex").addEventListener("click", () => { $$("input[name=dateMode]").find((x) => x.value === "flex").checked = true; update(); $("#flexBox").scrollIntoView({ block: "center", behavior: "smooth" }); });
+  function dateUpdate() {
+    const mode = form.dateMode.value;
+    $("#dateBox").hidden = mode !== "date";
+    const fb = $("#flexBox"); fb.hidden = mode !== "flex";
+    if (mode === "flex") {
+      const a = addMonths(C.FLEX.fromMonths), b = addMonths(C.FLEX.toMonths);
+      fb.innerHTML = `<b>彈性交件｜折 NT$${C.FLEX.discount}</b><br>預計交件區間：${ymd(a).replace(/-/g, "/")} ～ ${ymd(b).replace(/-/g, "/")}<br><small>我們會在這段時間內安排完成，交件前會先通知你。</small>`;
+    }
+    $("#occasionOtherF").hidden = form.occasion.value !== "其他";
+    $("#flexOffer").hidden = !(mode === "date" && form.occasion.value === "無特定需求");
+    // 交件日變動後，移除超出區間的錄音日
+    recDates = recDates.filter((v) => recOk(parseD(v)));
+    const { min } = recRange();
+    recEl.hidden = !min;
+    const need = recNeed();
+    $("#recHint").textContent = min ? `可選 ${ymd(min).replace(/-/g, "/")} ～ ${ymd(recRange().max).replace(/-/g, "/")} 的${form.dayType.value}。必選 ${need} 個，可再多選 ${C.REC.max - need} 個備用日。` : "先選好交件時間，這裡才會出現可選日期。";
+    $("#recPicked").innerHTML = recDates.map((v, i) => `<span class="rp">${i < need ? "候選" : "備用"} ${i + 1}｜${fmtD(v)}<button type="button" data-rm="${v}" aria-label="移除">✕</button></span>`).join("")
+      + (min && recDates.length < need ? `<span class="rp-left">還要選 ${need - recDates.length} 個</span>` : "");
+    wantCal.render(); if (min) recCal.render();
+    checkRush();
+  }
   function checkRush() {
-    const box = $("#rushBox"); rushTier = null;
-    if (!form.wantDate.value) { box.hidden = true; return; }
-    const [y, m, d] = form.wantDate.value.split("-").map(Number);
-    const days = Math.round((new Date(y, m - 1, d) - today) / 86400000);
-    if (days < 1) { box.hidden = true; return; }
+    const box = $("#rushBox");
+    if (form.dateMode.value !== "date" || !form.wantDate.value) { box.hidden = true; return; }
+    const days = dayDiff(parseD(form.wantDate.value)), fee = rushFee(days);
     box.hidden = false;
-    if (days >= C.NORMAL_DAYS) { box.className = "rush ok"; box.textContent = `正常件（距今 ${days} 天）`; return; }
-    rushTier = C.RUSH.find((t) => days <= t.maxDays);
+    if (!fee) { box.className = "rush ok"; box.textContent = `正常件（距今 ${days} 天）`; return; }
     box.className = "rush warn";
-    box.innerHTML = `<b>${rushTier.label}</b>（距今 ${days} 天），加急費用 <b>＋${rushTier.fee.toLocaleString()}</b><br>急件需先聯繫我們確認檔期，無法直接線上下單。<br>
-      <a class="btn btn-red" href="${C.LINE_URL}" target="_blank" rel="noopener">聯繫我們確認急件</a>`;
+    box.innerHTML = `<b>急件</b>（距今 ${days} 天），急件費 <b>＋${fee.toLocaleString()}</b><br><small>選 ${C.NORMAL_DAYS} 天以後即為正常件，不需急件費。</small>`;
   }
 
   /* ========== 金額 ========== */
@@ -369,12 +438,15 @@
     let total = 0;
     const add = (n, p) => { lines.push([n, p]); total += p; };
     if (plan) add(plan.name, plan.price);
-    if (form.extended.checked) add("加長版（3:00 完整音樂檔）", C.ADDONS.extended.price);
+    if (form.extended.checked) add("加長版", C.ADDONS.extended.price);
     const ch = form.chorusOn.checked ? Math.max(1, +form.chorus.value || 1) : 0;
     if (ch) add(`多人合唱 × ${ch} 人`, ch * C.ADDONS.chorus.price);
     if (form.gift.checked) add("倒數禮物頁", C.ADDONS.gift.price);
-    if (form.community.checked) add("登上 Jingle 社群", C.ADDONS.community.price);
+    if (form.community.checked) add("登上 JINGLE 社群", C.ADDONS.community.price);
     if (form.dayType.value === "週末") add("週末錄音", C.ADDONS.weekend.price);
+    if (form.public.value === "不公開") add("保密資訊流程費（作品不公開）", C.PRIVATE_FEE);
+    if (form.dateMode.value === "date" && form.wantDate.value) { const d = dayDiff(parseD(form.wantDate.value)), f = rushFee(d); if (f) add(`急件費（距今 ${d} 天）`, f); }
+    if (form.dateMode.value === "flex") add("彈性交件折扣", -C.FLEX.discount);
     const isDeposit = form.payType.value === "deposit", tail = plan ? plan.tail : 0;
     return { plan, planKey, lines, total, isDeposit, tail, deposit: total - tail };
   }
@@ -387,7 +459,7 @@
     if (on && !(+form.chorus.value)) form.chorus.value = 1;
     if (!on) form.chorus.value = 0;
     $("#depositEm").textContent = r.plan ? `訂金 ${money(r.deposit)}，尾款 ${money(r.tail)}` : "";
-    checkRush();
+    dateUpdate();
     $("#totalLabel").textContent = r.isDeposit && r.plan ? `訂單總額 ${money(r.total)}｜本次付訂金` : "訂單總額";
     $("#totalNow").textContent = money(r.isDeposit && r.plan ? r.deposit : r.total);
     if (lastTotal && r.total !== lastTotal) {
@@ -406,10 +478,10 @@
 
   /* ========== 步驟 5：調整項目＋加購推薦 ========== */
   const ADJ = [
-    { k: "extended", name: "加長版", price: () => C.ADDONS.extended.price, pitch: "把整首歌完整留下來：音樂檔改為 3 分鐘完整版，影片維持 60 秒。" },
-    { k: "chorusOn", name: "多人合唱", price: () => C.ADDONS.chorus.price, unit: "／人", pitch: "和重要的人一起入鏡，一起唱這首歌。" },
+    { k: "extended", name: "加長版", price: () => C.ADDONS.extended.price, pitch: "把整首歌完整留下來：歌曲延長，錄音時間多 30 分鐘。" },
+    { k: "chorusOn", name: "多人合唱", price: () => C.ADDONS.chorus.price, unit: "／人", pitch: "和重要的人一起入鏡：多一人錄音、錄音多 30 分鐘，還有演唱配置協助。" },
     { k: "gift", name: "倒數禮物頁", price: () => C.ADDONS.gift.price, pitch: "送禮更有儀式感：專屬連結，時間到才能打開。" },
-    { k: "community", name: "登上 Jingle 社群", price: () => C.ADDONS.community.price, pitch: "與喜愛的藝人一起登上版面吧！" },
+    { k: "community", name: "登上 JINGLE 社群", price: () => C.ADDONS.community.price, pitch: "與喜愛的藝人一起登上 IG 版面吧！置頂 Reels 頁面 10 日。" },
   ];
   function renderAdjust() {
     const r = calc(), on = ADJ.filter((a) => form[a.k].checked), off = ADJ.filter((a) => !form[a.k].checked);
@@ -417,13 +489,15 @@
     const chosen = on.map((a) => `<div class="adj-row"><span><b>${a.name}</b>${a.k === "chorusOn" ? `<span class="adj-step"><button type="button" data-adj-ch="-1" aria-label="減少">−</button><em>${form.chorus.value} 人</em><button type="button" data-adj-ch="1" aria-label="增加">＋</button></span>` : ""}</span>
       <span class="adj-r">${money(a.k === "chorusOn" ? a.price() * (+form.chorus.value || 1) : a.price())}<button type="button" class="linklike" data-adj-toggle="${a.k}">移除</button></span></div>`).join("");
     const upsell = [
-      ...(r.planKey === "cover" ? [`<div class="up up-plan"><p class="up-tag">升級推薦</p><b>升級為「封面人物＋深度專訪」</b><p>像名人專訪一樣，由總監深度訪談與拍攝，說出你的故事。</p><button type="button" class="btn btn-ghost" data-adj-plan="story">升級，＋${money(C.PLANS.story.price - C.PLANS.cover.price)}</button></div>`] : []),
-      ...off.map((a) => `<div class="up"><p class="up-tag">加購推薦</p><b>${a.name}</b><p>${a.pitch}</p><button type="button" class="btn btn-ghost" data-adj-toggle="${a.k}">加入，＋${money(a.price())}${a.unit || ""}</button></div>`),
+      ...(r.planKey === "cover" ? [`<div class="up up-plan"><p class="up-tag">升級推薦</p><b>升級為「封面人物＋深度專訪」</b><p>像名人專訪一樣，由總監深度訪談與拍攝，說出你的故事。</p><button type="button" class="up-add" data-adj-plan="story">＋ 升級　${money(C.PLANS.story.price - C.PLANS.cover.price)}</button></div>`] : []),
+      ...off.map((a) => `<div class="up"><p class="up-tag">加購推薦</p><b>${a.name}</b><p>${a.pitch}</p><button type="button" class="up-add" data-adj-toggle="${a.k}">＋ 加入　${money(a.price())}${a.unit || ""}</button></div>`),
     ].join("");
-    $("#adjust").innerHTML = `<h3 class="sub-h">調整你的封面</h3>
-      <div class="adj-plans">${plans}</div>
-      ${chosen ? `<div class="adj-list"><p class="adj-cap">已加購</p>${chosen}</div>` : ""}
-      ${upsell ? `<div class="ups">${upsell}</div>` : ""}`;
+    $("#adjust").innerHTML = `<p class="adj-k">Optional｜可再追加</p>
+      <h3 class="adj-h">送出前，還想讓封面更完整嗎？</h3>
+      <p class="adj-lead">以下都<b>不是必選</b>，點一下就能加入或移除，上方明細與總額會即時更新。</p>
+      ${upsell ? `<div class="ups">${upsell}</div>` : ""}
+      ${chosen ? `<div class="adj-list"><p class="adj-cap">你已加購</p>${chosen}</div>` : ""}
+      <details class="adj-more"><summary>想換方案？</summary><div class="adj-plans">${plans}</div></details>`;
   }
   $("#adjust").addEventListener("click", (e) => {
     const p = e.target.closest("[data-adj-plan]"), t = e.target.closest("[data-adj-toggle]"), c = e.target.closest("[data-adj-ch]");
@@ -444,7 +518,8 @@
       ...(r.isDeposit ? [] : [["美肌救星（一次付清贈送）", "$0"]]),
       ["歌曲", fd.get("songTitle") || (fd.get("songUrl") ? "已選擇（YouTube 連結）" : "—")],
       ["唱給誰", (fd.get("forWho") === "其他" ? `其他：${fd.get("forWhoOther")}` : fd.get("forWho")) || "—"],
-      ["希望完成日期", fd.get("wantDate") || "—"],
+      ["交件", fd.get("dateMode") === "flex" ? `彈性交件（${ymd(addMonths(C.FLEX.fromMonths))} ～ ${ymd(addMonths(C.FLEX.toMonths))}）` : fd.get("wantDate") ? `${fd.get("wantDate")}（${fd.get("occasion") === "其他" ? fd.get("occasionOther") : fd.get("occasion") || "—"}）` : "—"],
+      ["錄音候選日", recDates.length ? `${fd.get("dayType")}｜${recDates.map(fmtD).join("、")}` : "—"],
       ["付款方式", r.isDeposit ? `訂金 ${money(r.deposit)}，錄音當天付尾款 ${money(r.tail)}` : "一次付清（可分 3～6 期）"],
     ];
     $("#receipt").innerHTML = rows.map(([a, b]) => `<div class="r"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("")
@@ -452,7 +527,7 @@
   }
 
   /* ========== 驗證 ========== */
-  const LABEL = { plan: "方案", forWho: "唱給誰", skill: "歌唱程度", public: "作品是否公開", dayType: "希望錄音日", payType: "付款方式" };
+  const LABEL = { plan: "方案", forWho: "唱給誰", skill: "歌唱程度", public: "作品是否公開", dayType: "平日或週末", payType: "付款方式", dateMode: "收件時間" };
   function mark(el, msg) {
     const box = el.closest(".f, .check") || el;
     box.classList.add("need-f");
@@ -498,10 +573,15 @@
       push(needRadio("public"));
     }
     if (n === 4) {
+      push(needRadio("dateMode"));
+      if (form.dateMode.value === "date") {
+        if (!form.wantDate.value) flag(calEl, "希望完成日期", "請在日曆上點選希望完成日期");
+        push(needText(form.occasion, "是否為特別的日子"));
+        if (form.occasion.value === "其他") push(needText(form.occasionOther, "特別的日子"));
+      }
       push(needRadio("dayType"));
-      if (!form.wantDate.value) flag(calEl, "希望完成日期", "請在日曆上點選希望完成日期");
+      if (recRange().min && recDates.length < recNeed()) flag(recEl, "錄音日期", `請再選 ${recNeed() - recDates.length} 個可以錄音的日期`);
       push(needRadio("payType"));
-      if (rushTier) return { msg: "你選的完成日期屬於急件，請先聯繫我們確認檔期", el: $("#rushBox") };
     }
     if (n === 5) {
       if (!form.agreeContract.checked) flag(form.agreeContract.closest(".check"), "製作同意書", "請先閱讀製作同意書並同意");
@@ -712,17 +792,22 @@
       plan: r.plan.name, forWho: fd.get("forWho") === "其他" ? `其他：${fd.get("forWhoOther")}` : fd.get("forWho"), songTitle: fd.get("songTitle"), songUrl: fd.get("songUrl"), skill: fd.get("skill"),
       worry: fd.get("worry"), story: fd.get("story") || "", note: fd.get("note"),
       extended: form.extended.checked, chorus: form.chorusOn.checked ? Math.max(1, +form.chorus.value || 1) : 0, gift: form.gift.checked, community: form.community.checked,
-      dayType: fd.get("dayType"), wantDate: fd.get("wantDate"),
+      dayType: fd.get("dayType"), dateMode: fd.get("dateMode"),
+      wantDate: fd.get("dateMode") === "flex" ? ymd(addMonths(C.FLEX.toMonths)) : fd.get("wantDate"),
+      flexFrom: fd.get("dateMode") === "flex" ? ymd(addMonths(C.FLEX.fromMonths)) : "",
+      occasion: fd.get("dateMode") === "flex" ? "無特定需求" : fd.get("occasion") === "其他" ? `其他：${fd.get("occasionOther")}` : fd.get("occasion"),
+      recDates: recDates.slice(),
       payType: r.isDeposit ? "訂金" : "全額", total: r.total, payNow: r.isDeposit ? r.deposit : r.total, tail: r.isDeposit ? r.tail : 0,
       beauty: !r.isDeposit, source: fd.getAll("source"), public: fd.get("public"), signature: cv.toDataURL("image/png"),
     };
   }
   function lineText(o) {
-    const adds = [o.extended && "加長版（3:00）", o.chorus && `多人合唱 ${o.chorus} 人`, o.gift && "倒數禮物頁", o.community && "登上 Jingle 社群", o.dayType === "週末" && "週末錄音"].filter(Boolean);
+    const adds = [o.extended && "加長版", o.chorus && `多人合唱 ${o.chorus} 人`, o.gift && "倒數禮物頁", o.community && "登上 JINGLE 社群", o.dayType === "週末" && "週末錄音", o.public === "不公開" && "保密資訊流程"].filter(Boolean);
     return [
       "【JINGLE 封面人物｜訂單資料】", `訂單編號：${o.orderNo}`, `姓名：${o.name}`, `電話：${o.phone}`, `Email：${o.email}`, `LINE 名稱：${o.lineName}`,
       `方案：${o.plan}`, `加購：${adds.length ? adds.join("、") : "無"}`, `唱給誰：${o.forWho}`, `歌曲：${o.songTitle || "（見連結）"}`, o.songUrl, `歌唱能力：${o.skill}`,
-      `希望錄音日：${o.dayType}`, `希望完成日期：${o.wantDate}`,
+      `錄音候選日（${o.dayType}）：${o.recDates.map(fmtD).join("、")}`,
+      o.dateMode === "flex" ? `交件：彈性交件 ${o.flexFrom} ～ ${o.wantDate}` : `希望完成日期：${o.wantDate}（${o.occasion}）`,
       `付款方式：${o.payType}${o.payType === "訂金" ? `（訂金 ${money(o.payNow)}／尾款 ${money(o.tail)}）` : "（贈美肌救星）"}`,
       `訂單總額：${money(o.total)}`, o.worry && `最擔心的問題：${o.worry}`, o.story && `故事：${o.story}`, o.note && `備註：${o.note}`,
     ].filter(Boolean).join("\n");
