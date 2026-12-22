@@ -12,6 +12,7 @@
  *   NEWEBPAY_MERCHANT  藍新商店代號（例如 MS12345678）
  *   NEWEBPAY_KEY       藍新 HashKey（機密）
  *   NEWEBPAY_IV        藍新 HashIV（機密）
+ *   NEWEBPAY_TEST_AMT  測試價（例如 2）：填了每筆只刷這個金額，測完務必刪除
  */
 
 const BOARD_ID = 18443973511;
@@ -69,7 +70,7 @@ function establish(o) {
   o.orderNo = nextOrderNo();
   o.sigUrl = saveSignature(o);
   o.itemId = createItem(o);
-  addUpdate(o.itemId, orderText(o) + (o.paid ? '\n\n【已付款】' + money(o.paidAmt) + '｜藍新交易序號 ' + o.tradeNo + '｜' + o.payTime : '') + (o.sigUrl ? '\n\n簽名：' + o.sigUrl : ''));
+  addUpdate(o.itemId, orderText(o) + (o.paid ? '\n\n【已付款】' + money(o.paidAmt) + (o.testPay ? '（⚠️ 測試價，非實際金額）' : '') + '｜藍新交易序號 ' + o.tradeNo + '｜' + o.payTime : '') + (o.sigUrl ? '\n\n簽名：' + o.sigUrl : ''));
 }
 function finalize(o) {
   const lock = LockService.getScriptLock(); lock.waitLock(25000);
@@ -95,10 +96,12 @@ function startPayment(o) {
   // 付款前先暫存訂單（還不算成立、不寄信、不進 monday）
   const pid = 'P' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyMMddHHmmss') + Math.floor(Math.random() * 900 + 100);
   o.pid = pid; o.createdAt = new Date().toISOString();
+  const testAmt = parseInt(prop('NEWEBPAY_TEST_AMT'), 10);
+  o.chargeAmt = testAmt > 0 ? testAmt : o.payNow; o.testPay = testAmt > 0;
   getFolder('JINGLE 封面人物｜待付款').createFile(pid + '.json', JSON.stringify(o), 'application/json');
   const info = qs({
     MerchantID: prop('NEWEBPAY_MERCHANT'), RespondType: 'JSON', TimeStamp: String(Math.floor(Date.now() / 1000)), Version: prop('NEWEBPAY_VERSION') || '2.0',
-    MerchantOrderNo: pid, Amt: String(o.payNow), ItemDesc: 'JINGLE 封面人物｜' + PLANS[o.planKey].name + '（' + (o.payType === '訂金' ? '訂金' : '全額') + '）',
+    MerchantOrderNo: pid, Amt: String(o.chargeAmt), ItemDesc: (o.testPay ? '【測試】' : '') + 'JINGLE 封面人物｜' + PLANS[o.planKey].name + '（' + (o.payType === '訂金' ? '訂金' : '全額') + '）',
     Email: o.email, EmailModify: '0', LoginType: '0', CREDIT: '1',
     ReturnURL: execUrl(), NotifyURL: execUrl(), ClientBackURL: SITE,
   });
@@ -124,7 +127,7 @@ function payResult(p) {
         const f = it.next();
         o = JSON.parse(f.getBlob().getDataAsString());
         if (!o.orderNo) { // 同一筆只成立一次（瀏覽器跳回與背景通知都會進來）
-          if (Number(r.Amt) !== Number(o.payNow)) throw new Error('金額不符 ' + r.Amt + ' / ' + o.payNow);
+          if (Number(r.Amt) !== Number(o.chargeAmt || o.payNow)) throw new Error('金額不符 ' + r.Amt + ' / ' + (o.chargeAmt || o.payNow));
           o.paid = true; o.paidAmt = Number(r.Amt); o.tradeNo = r.TradeNo || ''; o.payTime = r.PayTime || '';
           establish(o); fresh = true;
           f.setContent(JSON.stringify(o));
