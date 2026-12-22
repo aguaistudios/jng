@@ -336,6 +336,7 @@ function orderText(o) {
 }
 /* ---------- HTML 信件（雜誌風格；所有客人輸入都先跳脫） ---------- */
 const SITE = 'https://aguaistudios.github.io/jng/';
+const SHORT_URL = 'http://bit.ly/jngcover';
 const C_RED = '#a81e28', C_INK = '#1c1917', C_IVORY = '#faf7f2', C_PAPER = '#f1ece4', C_LINE = '#e3dcd1', C_MUTED = '#7d746b';
 const SERIF = "'Noto Serif TC','Songti TC','PMingLiU',serif", SANS = "'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
 function h(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -352,16 +353,20 @@ function shell(inner, preheader) {
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + C_PAPER + '"><tr><td align="center" style="padding:28px 12px">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:' + C_IVORY + '">' + inner +
     '<tr><td style="background:' + C_INK + ';padding:28px 24px;text-align:center">' +
-    '<img src="' + SITE + 'images/aguai-logo-light.png" width="88" alt="見怪娛樂" style="display:block;margin:0 auto 12px;border:0">' +
     '<p style="margin:0;font:500 11px/1.8 ' + SANS + ';color:#9d948a;letter-spacing:.14em">JINGLE 封面人物｜見怪娛樂 × 阿怪總監<br>' +
-    '<a href="' + SITE + '" style="color:#9d948a">aguaistudios.github.io/jng</a></p></td></tr>' +
+    '<a href="' + SHORT_URL + '" style="color:#9d948a">bit.ly/jngcover</a></p></td></tr>' +
     '</table></td></tr></table></body></html>';
 }
-function header(kicker, title) {
+const NUMFONT = "'Helvetica Neue',Arial,'PingFang TC','Microsoft JhengHei',sans-serif";
+function orderBadge(no) {
+  return '<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:14px auto 0"><tr><td style="background:#fff;padding:8px 16px;font:700 15px/1 ' + NUMFONT + ';color:' + C_INK + ';letter-spacing:.04em">' +
+    '<span style="font-weight:400;font-size:12px;color:' + C_MUTED + ';letter-spacing:.1em">訂單編號&nbsp;&nbsp;</span>' + h(no) + '</td></tr></table>';
+}
+function header(kicker, title, badge) {
   return '<tr><td style="background:' + C_RED + ';padding:30px 24px 26px;text-align:center">' +
     '<p style="margin:0 0 16px;font:800 30px/1 Georgia,\'Times New Roman\',serif;letter-spacing:.12em;color:#fff">JINGLE <span style="font-size:13px;letter-spacing:.3em;vertical-align:middle">COVER</span></p>' +
     '<p style="margin:0 0 6px;font:italic 400 13px/1 Georgia,serif;letter-spacing:.24em;color:#f3c9cc">' + kicker + '</p>' +
-    '<p style="margin:0;font:800 24px/1.4 ' + SERIF + ';color:#fff;letter-spacing:.08em">' + title + '</p></td></tr>';
+    '<p style="margin:0;font:800 24px/1.4 ' + SERIF + ';color:#fff;letter-spacing:.08em">' + title + '</p>' + (badge || '') + '</td></tr>';
 }
 function orderTable(o) {
   const adds = addsList(o);
@@ -402,15 +407,14 @@ function customerHtml(o) {
   const inner = header('Reservation Received', '你的封面，已經開始了') +
     '<tr><td style="padding:30px 28px 6px">' +
     '<p style="margin:0 0 14px;font:700 17px/1.7 ' + SERIF + ';color:' + C_INK + '">' + h(o.name) + '，你好：</p>' +
-    '<p style="margin:0;font:400 15px/1.9 ' + SANS + ';color:#3a3430">謝謝你預約〈JINGLE 封面人物〉，' + (o.paid ? '付款已完成，你的預約正式成立。' : '我們已經收到你的訂單。') + '接下來，你只需要完成<b style="color:' + C_INK + '">錄音拍攝時間的預約</b>就可以了。</p>' +
-    '<p style="margin:14px 0 0;font:500 13px/1.6 ' + SANS + ';color:' + C_MUTED + ';letter-spacing:.06em">訂單編號　' + h(o.orderNo) + '</p>' +
+    '<p style="margin:0;font:400 15px/1.9 ' + SANS + ';color:#3a3430">謝謝你預約〈JINGLE 封面人物〉，' + (o.paid ? '付款已完成，你的預約正式成立。' : '我們已經收到你的訂單。') + '接下來，我們會為你安排<b style="color:' + C_INK + '">錄音拍攝時間</b>。</p>' +
+    '<p style="margin:14px 0 0;font:500 13px/1.6 ' + NUMFONT + ';color:' + C_MUTED + ';letter-spacing:.04em">訂單編號&nbsp;&nbsp;<b style="color:' + C_INK + '">' + h(o.orderNo) + '</b></p>' +
     '</td></tr>' +
     '<tr><td style="padding:28px 28px 4px"><p style="margin:0 0 16px;font:italic 400 12px/1 Georgia,serif;letter-spacing:.24em;color:' + C_RED + '">NEXT STEPS</p>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' +
-    step(1, '確認已在 LINE 送出你的訂單編號', '還沒送出的話，按下方按鈕，LINE 會自動帶入你的訂單資訊，按送出就完成了。') +
-    step(2, '預約錄音拍攝時間', '我們會在 LINE 與你約定錄音與拍攝的日期。') +
-    step(3, '錄音當天', '老師會在現場測試你的 Key，幫你找到最適合的音域來錄音。') +
-    '</table>' + btn(lineMsgUrl(o), '開啟 LINE，傳送訂單編號', '#06c755') + '</td></tr>' +
+    step(1, '錄音拍攝時間確認中', '我們已經收到你提交的錄音時間，將會與錄音室、錄音師協調確認，確認後將於 LINE 通知您。') +
+    step(2, '確認已於 LINE 送出訂單編號', '為了確保能收到正確的時間通知，若付費完成後尚未加入 LINE，請點選下方按鈕加入，並送出我們幫你填寫好的訂單資訊。') +
+    '</table>' + btn(lineMsgUrl(o), '加入 LINE，送出訂單資訊', '#06c755') + '</td></tr>' +
     '<tr><td style="padding:34px 28px 8px"><p style="margin:0 0 6px;font:italic 400 12px/1 Georgia,serif;letter-spacing:.24em;color:' + C_RED + '">YOUR ORDER</p>' +
     orderTable(o) + priceBox(o) + '</td></tr>' +
     '<tr><td style="padding:26px 28px 34px"><p style="margin:0;font:400 13px/1.9 ' + SANS + ';color:' + C_MUTED + '">有任何問題，直接回覆這封信，或在 LINE 留言給我們。</p>' +
@@ -419,7 +423,7 @@ function customerHtml(o) {
 }
 function ownerHtml(o) {
   const url = 'https://aguai.monday.com/boards/' + BOARD_ID + '/pulses/' + o.itemId;
-  const inner = header('New Order', '新訂單 ' + h(o.orderNo)) +
+  const inner = header('New Order', o.paid ? '新訂單・已付款' : '新訂單', orderBadge(o.orderNo)) +
     '<tr><td style="padding:26px 28px 6px">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ' + C_INK + '"><tr>' +
     '<td style="padding:16px 18px"><p style="margin:0;font:800 20px/1.4 ' + SERIF + ';color:' + C_INK + '">' + h(o.name) + '</p>' +
@@ -446,7 +450,7 @@ function mailCustomer(o) {
   MailApp.sendEmail({
     to: o.email, name: 'JINGLE 封面人物', replyTo: prop('NOTIFY_EMAIL'),
     subject: '【JINGLE 封面人物】' + (o.paid ? '付款成功，預約完成' : '已收到你的預約') + '｜' + o.orderNo,
-    body: o.name + ' 你好，\n\n謝謝你預約 JINGLE 封面人物，我們已經收到你的訂單。\n接下來，你只需要在官方 LINE 完成錄音拍攝時間的預約：\n' + lineMsgUrl(o) + '\n\n' + orderText(o) + '\n\nJINGLE 編輯部',
+    body: o.name + ' 你好，\n\n謝謝你預約 JINGLE 封面人物，我們已經收到你的訂單。\n我們已經收到你提交的錄音時間，將會與錄音室、錄音師協調確認，確認後將於 LINE 通知您。\n若尚未加入官方 LINE，請點以下連結加入並送出訂單資訊：\n' + lineMsgUrl(o) + '\n\n' + orderText(o) + '\n\nJINGLE 編輯部',
     htmlBody: customerHtml(o),
   });
 }
