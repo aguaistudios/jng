@@ -1175,3 +1175,11 @@ button{font-family:inherit}
 .week-sel{margin:10px 0 0;font-size:14px;color:#2d5a28}
 .rec-picked .rp-more{flex-basis:100%;padding:10px 12px;background:#eef5ec;color:#2d5a28;font-size:13px;font-weight:700;line-height:1.5;animation:moreIn .4s ease}
 @keyframes moreIn{from{opacity:0;transform:translateY(-4px)}}
+
+/* ===== v41：方案詳細頁內嵌範例影片 ===== */
+.pv-video{margin:22px auto 6px;max-width:300px;text-align:center}
+.pv-vk{margin:0 0 10px;font-weight:700;font-size:13px;letter-spacing:.14em;color:var(--red)}
+.pv-video video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#111;box-shadow:0 14px 30px -14px rgba(40,20,10,.55)}
+.pv-video figcaption{margin-top:10px;font-size:12px;color:var(--mute);line-height:1.6}
+.plan-cover[data-plan-page]{cursor:pointer;transition:transform .2s,box-shadow .2s}
+.plan-cover[data-plan-page]:hover{transform:translateY(-3px)}

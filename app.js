@@ -198,10 +198,15 @@
   const pp = $("#planPage");
   const openPlanPage = (k) => {
     $("#ppBody").replaceChildren($(`#tpl-${k}`).content.cloneNode(true));
+    const sid = { cover: "jng-001", story: "jng-018" }[k], w = sid && WORKS.find((x) => x.id === sid);
+    if (w) $("#ppBody .pv-head").insertAdjacentHTML("afterend", `<figure class="pv-video">
+      <p class="pv-vk">▶ 範例影片｜${k === "story" ? "封面人物＋深度專訪" : "封面人物"}</p>
+      <video src="videos/${sid}.mp4" poster="videos/${sid}.jpg" controls playsinline preload="metadata"></video>
+      <figcaption>${esc(w.name)} 翻唱《${esc(w.song)}》・實際作品依你的歌曲與故事製作</figcaption></figure>`);
     $("#ppTag").textContent = { cover: "方案 A", story: "方案 B", compare: "A／B" }[k];
     pp.hidden = false; document.body.style.overflow = "hidden"; $("#ppScroll").scrollTop = 0;
   };
-  const closePlanPage = () => { pp.hidden = true; document.body.style.overflow = ""; };
+  const closePlanPage = () => { $$("#ppBody video").forEach((v) => v.pause()); pp.hidden = true; document.body.style.overflow = ""; };
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-plan-page]");
     if (b) { openPlanPage(b.dataset.planPage); return; }
