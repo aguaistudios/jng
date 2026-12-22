@@ -28,7 +28,7 @@ const ADDON = { extended: 6500, chorus: 3900, gift: 2000, community: 3500, weeke
 const PRIVATE_FEE = 6000;                       // 作品不公開：保密資訊流程費
 const NORMAL_DAYS = 45, RUSH_MIN_DAYS = 30;     // 45 天以上正常件；最快 30 天
 const RUSH_FEE_MIN = 4500, RUSH_FEE_MAX = 18000; // 44 天 → 30 天，等比例
-const FLEX = { fromMonths: 3, toMonths: 5, discount: 300 };
+const FLEX = { fromMonths: 3, toMonths: 6, discount: 300 };
 
 // monday 欄位 ID
 const COL = {
@@ -155,7 +155,7 @@ function resultPage(back, o) {
   if (!ok) return wrap('<div style="text-align:center;padding-top:40px"><p style="font-size:44px;margin:0">⚠️</p>' +
     '<p style="font-size:20px;font-weight:700;margin:12px 0 8px">付款沒有完成</p>' +
     '<p style="font-size:14px;color:' + C_MUTED + ';margin:0 0 28px;line-height:1.7">訂單尚未成立。你填的資料都還在，<br>回到網站確認後再付款一次即可。</p>' +
-    '<a href="' + safe + '" target="_top" style="display:inline-block;background:' + C_RED + ';color:#fff;text-decoration:none;font-weight:700;padding:16px 36px;letter-spacing:.1em">回到網站重新付款</a></div>');
+    '<a href="' + safe + '" target="_top" style="display:inline-block;background:' + C_RED + ';color:#fff;text-decoration:none;font-weight:700;padding:16px 30px;letter-spacing:.06em">再試一次（資料將保留5分鐘）</a></div>');
   return wrap(
     '<div style="text-align:center">' +
     '<div style="width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:#2f7a3b;color:#fff;font:700 30px/56px sans-serif">✓</div>' +
@@ -211,6 +211,7 @@ function validate(o) {
   if (!o.signature || o.signature.indexOf('data:image/png;base64,') !== 0) return '缺少簽名';
   if (o.signature.length > 800000) return '簽名檔過大';
   if (o.dateMode !== 'flex' && o.dateMode !== 'date') return '缺少：交件方式';
+  if (o.dateMode === 'flex' && !/^\d{4}-\d{2}-\d{2}$/.test(o.wantDate)) return '缺少：交件週次';
   if (o.dateMode === 'date') {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(o.wantDate)) return '缺少：希望完成日期';
     if (daysUntil(o.wantDate) < RUSH_MIN_DAYS - 1) return '完成日期最快為 ' + RUSH_MIN_DAYS + ' 天後';

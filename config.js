@@ -33,8 +33,8 @@ window.JNG_CONFIG = {
   RUSH_FEE_MIN: 4500,   // 44 天：＋4,500
   RUSH_FEE_MAX: 18000,  // 30 天：＋18,000（中間依天數等比例）
   SUGGEST_DAYS: 60,     // 建議 60 天以上
-  // 彈性交件（無特定日子、接受 3～5 個月後交件）
-  FLEX: { fromMonths: 3, toMonths: 5, discount: 300 },
+  // 彈性交件（無特定日子、選 3～6 個月後的某一週交件）
+  FLEX: { fromMonths: 3, toMonths: 6, discount: 300 },
   // 錄音候選日：最早 15 天後，最晚為交件日前 7 天；必填 3 個，最多 5 個
   REC: { minDays: 15, beforeDue: 7, need: 3, max: 5 },
 };

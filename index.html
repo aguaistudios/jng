@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Chiron+Sung+HK:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2612220326">
+<link rel="stylesheet" href="styles.css?v=2612220511">
 </head>
 <body>
 
@@ -335,7 +335,7 @@
 <div class="f">希望什麼時候收到作品？ <i>*</i>
         <div class="opts two">
           <label class="opt"><input type="radio" name="dateMode" value="date" required><span><b>指定完成日期</b><small>建議 60 天以上，製作最從容</small></span></label>
-          <label class="opt"><input type="radio" name="dateMode" value="flex"><span><b>不急，彈性交件</b><em>－300</em><small>3～5 個月內完成</small></span></label>
+          <label class="opt"><input type="radio" name="dateMode" value="flex"><span><b>不急，彈性交件</b><em>享優惠 300 折扣</em><small>選 3～6 個月後的某一週交件</small></span></label>
         </div>
       </div>
       <div id="dateBox" hidden>
@@ -352,11 +352,16 @@
           </select></label>
         <label class="f" id="occasionOtherF" hidden>是什麼日子？ <i>*</i><input name="occasionOther" placeholder="例如：畢業典禮、退休"></label>
         <div class="flex-offer" id="flexOffer" hidden>
-          <p><b>沒有特定日子？改選彈性交件，現折 NT$300</b><br>交給我們在 3～5 個月內安排完成，系統會幫你指定交件區間。</p>
-          <button type="button" class="btn btn-ghost" id="toFlex">改為彈性交件，折 300</button>
+          <p><b>沒有特定日子？改選彈性交件，享優惠 300 折扣</b><br>選擇 3～6 個月後你方便的某一週交件即可。</p>
+          <button type="button" class="btn btn-ghost" id="toFlex">改為彈性交件，享 300 折扣</button>
         </div>
       </div>
-      <div id="flexBox" class="rush ok" hidden></div>
+      <div class="f" id="flexBox" hidden>選擇希望交件的週次 <i>*</i>
+        <span class="hint">3～6 個月後，選一週即可，我們會在那一週內完成交件。</span>
+        <input type="hidden" name="flexWeek">
+        <div class="weeks" id="weekList"></div>
+        <p class="week-sel" id="weekSel"></p>
+      </div>
 
       <h3 class="sub-h">錄音日期</h3>
       <div class="f">偏好平日或週末？ <i>*</i>
@@ -637,9 +642,9 @@
   </div>
 </div>
 
-<script src="config.js?v=2612220326"></script>
-<script src="contract.js?v=2612220326"></script>
-<script src="vendor/qrcode.js?v=2612220326"></script>
-<script src="app.js?v=2612220326"></script>
+<script src="config.js?v=2612220511"></script>
+<script src="contract.js?v=2612220511"></script>
+<script src="vendor/qrcode.js?v=2612220511"></script>
+<script src="app.js?v=2612220511"></script>
 </body>
 </html>

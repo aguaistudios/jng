@@ -465,7 +465,7 @@
   let recDates = [];
   // 錄音可選區間：最早 15 天後；最晚＝交件日（彈性交件取區間起點）前 7 天
   function recRange() {
-    const due = form.dateMode.value === "flex" ? addMonths(C.FLEX.fromMonths) : form.wantDate.value ? parseD(form.wantDate.value) : null;
+    const due = form.dateMode.value === "flex" ? (form.flexWeek.value ? parseD(form.flexWeek.value) : null) : form.wantDate.value ? parseD(form.wantDate.value) : null;
     if (!due) return { min: null, max: null };
     const max = new Date(due); max.setDate(max.getDate() - C.REC.beforeDue);
     return { min: addDays(C.REC.minDays), max };
@@ -491,14 +491,31 @@
   });
   $("#recPicked").addEventListener("click", (e) => { const x = e.target.closest("[data-rm]"); if (!x) return; recDates = recDates.filter((v) => v !== x.dataset.rm); update(); });
   $("#toFlex").addEventListener("click", () => { $$("input[name=dateMode]").find((x) => x.value === "flex").checked = true; update(); $("#flexBox").scrollIntoView({ block: "center", behavior: "smooth" }); });
+  // 彈性交件：列出 3～6 個月後的每一週（週一～週日）
+  const weekEnd = (v) => { const d = parseD(v); d.setDate(d.getDate() + 6); return d; };
+  const fmtMD = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
+  function renderWeeks() {
+    const start = addMonths(C.FLEX.fromMonths), end = addMonths(C.FLEX.toMonths);
+    start.setDate(start.getDate() + ((8 - start.getDay()) % 7)); // 下一個週一
+    let html = "", lastM = -1;
+    for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 7)) {
+      const v = ymd(d), e = weekEnd(v);
+      if (d.getMonth() !== lastM) { lastM = d.getMonth(); html += `<p class="wk-m">${d.getFullYear()} 年 ${d.getMonth() + 1} 月</p>`; }
+      html += `<button type="button" class="wk${form.flexWeek.value === v ? " sel" : ""}" data-wk="${v}">${fmtMD(d)}～${fmtMD(e)}</button>`;
+    }
+    $("#weekList").innerHTML = html;
+    const v = form.flexWeek.value;
+    $("#weekSel").innerHTML = v ? `已選擇：<b>${ymd(parseD(v)).replace(/-/g, "/")} ～ ${ymd(weekEnd(v)).replace(/-/g, "/")}</b> 這一週交件` : "";
+  }
+  $("#weekList").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-wk]"); if (!b) return;
+    form.flexWeek.value = b.dataset.wk; clearInvalid($("#weekList")); $("#flowErr").hidden = true; update();
+  });
   function dateUpdate() {
     const mode = form.dateMode.value;
     $("#dateBox").hidden = mode !== "date";
     const fb = $("#flexBox"); fb.hidden = mode !== "flex";
-    if (mode === "flex") {
-      const a = addMonths(C.FLEX.fromMonths), b = addMonths(C.FLEX.toMonths);
-      fb.innerHTML = `<b>彈性交件｜折 NT$${C.FLEX.discount}</b><br>預計交件區間：${ymd(a).replace(/-/g, "/")} ～ ${ymd(b).replace(/-/g, "/")}<br><small>我們會在這段時間內安排完成，交件前會先通知你。</small>`;
-    }
+    if (mode === "flex") renderWeeks();
     $("#occasionOtherF").hidden = form.occasion.value !== "其他";
     $("#flexOffer").hidden = !(mode === "date" && form.occasion.value === "無特定需求");
     // 交件日變動後，移除超出區間的錄音日
@@ -508,7 +525,8 @@
     const need = recNeed();
     $("#recHint").textContent = min ? `可選 ${ymd(min).replace(/-/g, "/")} ～ ${ymd(recRange().max).replace(/-/g, "/")} 的${form.dayType.value}。必選 ${need} 個，可再多選 ${C.REC.max - need} 個備用日。` : "先選好交件時間，這裡才會出現可選日期。";
     $("#recPicked").innerHTML = recDates.map((v, i) => `<span class="rp">${i < need ? "候選" : "備用"} ${i + 1}｜${fmtD(v)}<button type="button" data-rm="${v}" aria-label="移除">✕</button></span>`).join("")
-      + (min && recDates.length < need ? `<span class="rp-left">還要選 ${need - recDates.length} 個</span>` : "");
+      + (min && recDates.length < need ? `<span class="rp-left">還要選 ${need - recDates.length} 個</span>` : "")
+      + (min && recDates.length >= need && recDates.length < C.REC.max ? `<span class="rp-more">✓ 必選已完成！還可以再選 ${C.REC.max - recDates.length} 個備用日，選越多越快排到你</span>` : "");
     wantCal.render(); if (min) recCal.render();
     checkRush();
   }
@@ -611,7 +629,7 @@
       ...(r.isDeposit ? [] : [["美肌救星（一次付清贈送）", "$0"]]),
       ["歌曲", fd.get("songTitle") || (fd.get("songUrl") ? "已選擇（YouTube 連結）" : "—")],
       ["唱給誰", (fd.get("forWho") === "其他" ? `其他：${fd.get("forWhoOther")}` : fd.get("forWho")) || "—"],
-      ["交件", fd.get("dateMode") === "flex" ? `彈性交件（${ymd(addMonths(C.FLEX.fromMonths))} ～ ${ymd(addMonths(C.FLEX.toMonths))}）` : fd.get("wantDate") ? `${fd.get("wantDate")}（${fd.get("occasion") === "其他" ? fd.get("occasionOther") : fd.get("occasion") || "—"}）` : "—"],
+      ["交件", fd.get("dateMode") === "flex" ? (fd.get("flexWeek") ? `彈性交件（${fd.get("flexWeek")} ～ ${ymd(weekEnd(fd.get("flexWeek")))} 這週）` : "彈性交件（尚未選週次）") : fd.get("wantDate") ? `${fd.get("wantDate")}（${fd.get("occasion") === "其他" ? fd.get("occasionOther") : fd.get("occasion") || "—"}）` : "—"],
       ["錄音候選日", recDates.length ? `${fd.get("dayType")}｜${recDates.map(fmtD).join("、")}` : "—"],
       ["付款方式", r.isDeposit ? `訂金 ${money(r.deposit)}，錄音當天付尾款 ${money(r.tail)}` : "一次付清（可分 3～6 期）"],
     ];
@@ -667,6 +685,7 @@
     }
     if (n === 4) {
       push(needRadio("dateMode"));
+      if (form.dateMode.value === "flex" && !form.flexWeek.value) flag($("#weekList"), "交件週次", "請選擇希望交件的週次");
       if (form.dateMode.value === "date") {
         if (!form.wantDate.value) flag(calEl, "希望完成日期", "請在日曆上點選希望完成日期");
         push(needText(form.occasion, "是否為特別的日子"));
@@ -886,8 +905,8 @@
       worry: fd.get("worry"), story: fd.get("story") || "", note: fd.get("note"),
       extended: form.extended.checked, chorus: form.chorusOn.checked ? Math.max(1, +form.chorus.value || 1) : 0, gift: form.gift.checked, community: form.community.checked,
       dayType: fd.get("dayType"), dateMode: fd.get("dateMode"),
-      wantDate: fd.get("dateMode") === "flex" ? ymd(addMonths(C.FLEX.toMonths)) : fd.get("wantDate"),
-      flexFrom: fd.get("dateMode") === "flex" ? ymd(addMonths(C.FLEX.fromMonths)) : "",
+      wantDate: fd.get("dateMode") === "flex" ? ymd(weekEnd(fd.get("flexWeek"))) : fd.get("wantDate"),
+      flexFrom: fd.get("dateMode") === "flex" ? fd.get("flexWeek") : "",
       occasion: fd.get("dateMode") === "flex" ? "無特定需求" : fd.get("occasion") === "其他" ? `其他：${fd.get("occasionOther")}` : fd.get("occasion"),
       recDates: recDates.slice(),
       payType: r.isDeposit ? "訂金" : "全額", total: r.total, payNow: r.isDeposit ? r.deposit : r.total, tail: r.isDeposit ? r.tail : 0,
