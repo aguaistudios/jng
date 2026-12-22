@@ -10,7 +10,7 @@ window.JNG_CONFIG = {
 
   // 後台（Google Apps Script）網址，第 4 階段填入
   // 藍新刷卡開啟後改成 true（按鈕會變成「確認並前往付款」）
-  PAYMENT: false,
+  PAYMENT: true,
   BACKEND_URL: "https://script.google.com/macros/s/AKfycbw7_G6O-aNERqth3gcwOimQHzW31Lz_JqDyHuLCJbg8tgo0rtgMETC06jm5mme4eiA/exec",
 
   // 價格
