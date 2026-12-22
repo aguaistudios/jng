@@ -432,7 +432,21 @@ function previewMail() {
   const r = price(o); o.total = r.total; o.payNow = r.payNow; o.tail = r.tail; o.rush = rushLabel(o);
   mailCustomer(o); mailOwner(o);
 }
-function prop(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
+// 去掉貼上時多出的空白、換行
+function prop(k) { return String(PropertiesService.getScriptProperties().getProperty(k) || '').replace(/[\s\u200b\ufeff]/g, ''); }
+
+/* ---------- 藍新設定檢查：選 checkNewebpay 執行，看「執行記錄」（不會顯示金鑰內容） ---------- */
+function checkNewebpay() {
+  const k = prop('NEWEBPAY_KEY'), iv = prop('NEWEBPAY_IV'), raw = PropertiesService.getScriptProperties();
+  const rawK = raw.getProperty('NEWEBPAY_KEY') || '', rawIv = raw.getProperty('NEWEBPAY_IV') || '';
+  console.log('模式 NEWEBPAY_MODE：' + (prop('NEWEBPAY_MODE') || '（空白＝未開啟）') + '　→ ' + gateway());
+  console.log('商店代號：' + prop('NEWEBPAY_MERCHANT'));
+  console.log('HashKey 長度：' + k.length + '（應為 32）' + (rawK.length !== k.length ? '｜原本含空白或換行，已自動去除' : ''));
+  console.log('HashIV 長度：' + iv.length + '（應為 16）' + (rawIv.length !== iv.length ? '｜原本含空白或換行，已自動去除' : ''));
+  console.log('測試價：' + (prop('NEWEBPAY_TEST_AMT') || '未設定'));
+  console.log('回傳網址 EXEC_URL：' + execUrl());
+  if (k.length === 16 && iv.length === 32) console.log('⚠️ HashKey 和 HashIV 看起來填反了');
+}
 
 /* ---------- 第一次設定時執行一次：授權＋測試 monday 連線 ---------- */
 function setup() {
