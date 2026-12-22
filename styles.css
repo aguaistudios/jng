@@ -1129,3 +1129,19 @@ button{font-family:inherit}
 .draft-bar{position:sticky;top:0;z-index:5;max-width:620px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#eef5ec;color:#2d5a28;font-size:13px;line-height:1.5;border-bottom:1px solid #d3e4cf}
 .draft-bar.warn{background:#fdf1f1;color:var(--red-d);border-bottom-color:#f0d2d4}
 .draft-bar .linklike{flex:none;font-size:13px}
+
+/* ===== v38：購買入口更明顯 ===== */
+.entry-buy{display:inline-flex;flex-direction:column;align-items:center;gap:4px;min-width:min(340px,100%);padding:20px 34px;border:0;background:#fff;color:var(--red);cursor:pointer;
+  box-shadow:0 0 0 6px rgba(255,255,255,.22),0 18px 40px rgba(0,0,0,.28);animation:buyPulse 2.2s ease-in-out infinite;transition:transform .15s}
+.entry-buy span{font-size:13px;letter-spacing:.3em;color:var(--ink-2)}
+.entry-buy b{font:800 24px/1.3 var(--serif);letter-spacing:.08em}
+.entry-buy:hover{transform:translateY(-2px)}
+@keyframes buyPulse{0%,100%{box-shadow:0 0 0 6px rgba(255,255,255,.22),0 18px 40px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 14px rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.28)}}
+.entry-pay{margin:22px 0 0;font-size:13px;letter-spacing:.06em;opacity:.9}
+.float-cta,.float-cta.hide{left:auto;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));min-height:54px;padding:0 20px 0 24px;border-radius:999px;display:inline-flex;align-items:center;gap:10px;
+  background:var(--red);font:700 16px var(--sans);letter-spacing:.14em;box-shadow:0 10px 26px rgba(168,30,40,.45);opacity:1;transform:none;pointer-events:auto}
+.float-cta i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--red);font-size:15px;letter-spacing:0}
+.float-cta:hover{background:var(--red-d)}
+@media(min-width:900px){.float-cta{display:inline-flex;right:28px;bottom:28px}}
+.gate{max-width:620px;margin:0 auto;padding:4px 20px 44px}
+.float-cta,.float-cta.hide{border:2px solid #fff}

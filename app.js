@@ -145,12 +145,7 @@
   setCrate(0);
 
   /* ========== 手機底部按鈕 ========== */
-  const floatCta = $("#floatCta"), seen = new Set();
-  const floatIO = new IntersectionObserver((ents) => {
-    ents.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
-    floatCta.classList.toggle("hide", seen.size > 0);
-  });
-  floatIO.observe($(".cover")); floatIO.observe($("#entry")); floatIO.observe($("#plans")); floatIO.observe($(".foot"));
+  // 右下角「直接購買」一直顯示（下單頁、方案頁打開時會被蓋住）
 
   /* ========== 下單通道 ========== */
   const flow = $("#flow"), TOTAL_STEPS = 5;
@@ -220,46 +215,62 @@
   $("#flowClose").addEventListener("click", closeFlow);
 
   // 一頁式：所有區塊同時顯示，送出時一次檢查
-  const ORDER = [3, 2, 1, 4, 5]; // 資料 → 歌 → 方案 → 日期 → 付款確認
+  // 方案 → 歌曲 → 加購 → 日期 → 價格 ｜（價格 OK 後）→ 個人資料 → 同意書簽名
+  const ORDER = [1, 2, 3, 4, 5, 6, 7], PRE = [1, 2, 3, 4, 5];
+  let gateOpen = false;
   function goStep() {
     step = 5;
-    $$(".step").forEach((s) => (s.hidden = false));
+    $$(".step").forEach((s) => (s.hidden = s.hasAttribute("data-gated") && !gateOpen));
+    $("#gate").hidden = gateOpen;
     $("#prevBtn").hidden = true;
-    $("#nextBtn").textContent = C.PAYMENT ? "確認並前往付款" : "確認送出訂單";
+    $("#nextBtn").textContent = gateOpen ? (C.PAYMENT ? "確認並前往付款" : "確認送出訂單") : "價格 OK，下一步填寫資料";
     $("#flowErr").hidden = true;
     renderReceipt(); renderAdjust(); requestAnimationFrame(() => { sizeCanvas(); restoreSig(); });
     flowProgress();
   }
   // 進度：依捲動位置顯示目前在第幾區
   function flowProgress() {
-    const secs = ORDER.map((k) => $(`.step[data-step="${k}"]`)), top = form.getBoundingClientRect().top + 120;
+    const secs = ORDER.map((k) => $(`.step[data-step="${k}"]`)).filter((el) => !el.hidden), top = form.getBoundingClientRect().top + 120;
     let cur = 1; secs.forEach((el, i) => { if (el.getBoundingClientRect().top <= top) cur = i + 1; });
     const max = form.scrollHeight - form.clientHeight, pct = max > 0 ? form.scrollTop / max : 0;
-    $("#flowCount").textContent = `${cur} / 5`;
+    $("#flowCount").textContent = `${cur} / 7`;
     $("#flowBar").style.width = Math.max(4, pct * 100) + "%";
   }
   form.addEventListener("scroll", () => requestAnimationFrame(flowProgress), { passive: true });
   let errTarget = null;
   $("#flowErr").addEventListener("click", () => errTarget?.scrollIntoView({ behavior: "smooth", block: "center" }));
   $("#prevBtn").addEventListener("click", closeFlow);
-  function validateAll() {
+  function validateAll(list = ORDER) {
     const labels = []; let el = null;
-    for (const n of ORDER) {
+    for (const n of list) {
       const r = validateStep(n);
       if (r.msg) { labels.push(r.msg.replace(/^請完成：/, "")); el = el || r.el; }
     }
     return labels.length ? { msg: `請完成：${labels.join("、")}`, el } : {};
   }
-  $("#nextBtn").addEventListener("click", () => {
-    const bad = validateAll();
+  function showErr(bad) {
     const err = $("#flowErr");
-    if (bad.msg) {
-      err.hidden = false; err.textContent = "⚠ " + bad.msg; errTarget = bad.el;
-      err.classList.remove("shake"); void err.offsetWidth; err.classList.add("shake");
-      bad.el?.scrollIntoView({ behavior: "smooth", block: "center" }); return;
+    err.hidden = false; err.textContent = "⚠ " + bad.msg; errTarget = bad.el;
+    err.classList.remove("shake"); void err.offsetWidth; err.classList.add("shake");
+    bad.el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function openGate(scroll) {
+    gateOpen = true; goStep(); saveSoon();
+    if (scroll) requestAnimationFrame(() => $('.step[data-step="6"]').scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+  function next() {
+    if (!gateOpen) {
+      const bad = validateAll(PRE);
+      if (bad.msg) return showErr(bad);
+      jngTrack("price_ok", { plan: calc().planKey, value: calc().total });
+      return openGate(true);
     }
+    const bad = validateAll();
+    if (bad.msg) return showErr(bad);
     saveDraft(); submit();
-  });
+  }
+  $("#nextBtn").addEventListener("click", next);
+  $("#gateBtn").addEventListener("click", next);
 
   /* ========== 草稿暫存（付款失敗、頁面跳掉、重新整理都不會不見） ========== */
   const DRAFT_KEY = "jngDraft", DRAFT_DAYS = 14;
@@ -275,7 +286,7 @@
         else if (el.type === "checkbox") { (f[el.name] = f[el.name] || []); if (el.checked) f[el.name].push(el.value); }
         else f[el.name] = el.value;
       }
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), f, recDates, sig: hasInk ? cv.toDataURL("image/png") : "", agreed: form.agreeContract.checked }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), f, recDates, gate: gateOpen, sig: hasInk ? cv.toDataURL("image/png") : "", agreed: form.agreeContract.checked }));
     } catch (e) {}
   }
   function saveSoon() { clearTimeout(draftT); draftT = setTimeout(saveDraft, 400); }
@@ -303,6 +314,7 @@
     if (m) pickSong(m[1], form.songTitle.value);
     if (d.agreed) { form.agreeContract.disabled = false; form.agreeContract.checked = true; }
     pendingSig = d.sig || "";
+    if (d.gate) gateOpen = true;
     restoring = false;
     $("#draftMsg").textContent = msg || `已為你還原上次填寫的資料（${new Date(d.t).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}）`;
     $("#draftBar").hidden = false;
@@ -564,6 +576,7 @@
     { k: "community", name: "登上 JINGLE 社群", price: () => C.ADDONS.community.price, pitch: "與喜愛的藝人一起登上 IG 版面吧！置頂 Reels 頁面 10 日。" },
   ];
   function renderAdjust() {
+    if (!$("#adjust")) return;
     const r = calc(), on = ADJ.filter((a) => form[a.k].checked), off = ADJ.filter((a) => !form[a.k].checked);
     const plans = Object.entries(C.PLANS).map(([k, p]) => `<button type="button" class="adj-plan${r.planKey === k ? " on" : ""}" data-adj-plan="${k}"><b>${esc(p.name)}</b><span>${money(p.price)}</span></button>`).join("");
     const chosen = on.map((a) => `<div class="adj-row"><span><b>${a.name}</b>${a.k === "chorusOn" ? `<span class="adj-step"><button type="button" data-adj-ch="-1" aria-label="減少">−</button><em>${form.chorus.value} 人</em><button type="button" data-adj-ch="1" aria-label="增加">＋</button></span>` : ""}</span>
@@ -579,7 +592,7 @@
       ${chosen ? `<div class="adj-list"><p class="adj-cap">你已加購</p>${chosen}</div>` : ""}
       <details class="adj-more"><summary>想換方案？</summary><div class="adj-plans">${plans}</div></details>`;
   }
-  $("#adjust").addEventListener("click", (e) => {
+  $("#adjust")?.addEventListener("click", (e) => {
     const p = e.target.closest("[data-adj-plan]"), t = e.target.closest("[data-adj-toggle]"), c = e.target.closest("[data-adj-ch]");
     if (p) $$("input[name=plan]").find((x) => x.value === p.dataset.adjPlan).checked = true;
     else if (t) form[t.dataset.adjToggle].checked = !form[t.dataset.adjToggle].checked;
@@ -646,7 +659,7 @@
       push(needRadio("skill"));
       if (calc().planKey === "story") push(needText(form.story, "歌曲的淵源"));
     }
-    if (n === 3) {
+    if (n === 6) {
       push(needText(form.elements.name, "姓名")); push(needText(form.phone, "電話"));
       push(needText(form.email, "Email", (v) => /^\S+@\S+\.\S+$/.test(v)));
       push(needText(form.lineName, "LINE 名稱")); push(needText(form.city, "居住縣市"));
@@ -661,9 +674,9 @@
       }
       push(needRadio("dayType"));
       if (recRange().min && recDates.length < recNeed()) flag(recEl, "錄音日期", `請再選 ${recNeed() - recDates.length} 個可以錄音的日期`);
-      push(needRadio("payType"));
     }
-    if (n === 5) {
+    if (n === 5) push(needRadio("payType"));
+    if (n === 7) {
       if (!form.agreeContract.checked) flag(form.agreeContract.closest(".check"), "製作同意書", "請先閱讀製作同意書並同意");
       if (!form.agreeNoRefund.checked) flag(form.agreeNoRefund.closest(".check"), "不退款同意", "請勾選同意");
       if (!hasInk) flag(cv, "簽名", "請在框內簽名");

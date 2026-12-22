@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Chiron+Sung+HK:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2612220235">
+<link rel="stylesheet" href="styles.css?v=2612220251">
 </head>
 <body>
 
@@ -217,10 +217,11 @@
 <!-- ================= 入口 ================= -->
 <section class="band red entry" id="entry">
   <div class="wrap narrow">
-    <p class="entry-sm">下一期的封面人物</p>
+    <p class="entry-sm">立即預約購買</p>
     <h2>準備好登上封面了嗎？</h2>
-    <p class="entry-sub">約 5 分鐘完成預約，付款後我們會在官方 LINE 與你確認錄音時段。</p>
-    <button class="btn btn-white" data-open-order>成為封面人物</button>
+    <p class="entry-sub">選方案 → 選歌 → 看價格 → 填資料 → 線上刷卡<br>約 5 分鐘完成購買</p>
+    <button class="entry-buy" data-open-order data-track="cta_entry"><span>我要購買</span><b>成為封面人物 →</b></button>
+    <p class="entry-pay">💳 線上刷卡｜可分期｜付款成功即完成預約</p>
     <p class="entry-foot">還有問題？<a href="https://bit.ly/linejingle" target="_blank" rel="noopener">官方 LINE 諮詢</a></p>
   </div>
 </section>
@@ -231,7 +232,7 @@
   <p>見怪娛樂 × 阿怪總監</p>
 </footer>
 
-<button class="float-cta" id="floatCta" data-open-order>成為封面人物</button>
+<button class="float-cta" id="floatCta" data-open-order data-track="cta_float"><span>直接購買</span><i>→</i></button>
 
 <!-- ================= 下單通道 ================= -->
 <div class="flow" id="flow" hidden>
@@ -245,46 +246,23 @@
   <form id="orderForm" novalidate>
     <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <div class="draft-bar" id="draftBar" hidden><span id="draftMsg">已為你還原上次填寫的資料</span><button type="button" class="linklike" id="draftClear">清除重填</button></div>
-    <section class="step" data-step="3">
-      <p class="step-sm">1 / 5</p>
-      <h2>你的資料</h2>
-      <p class="step-lead">作品與通知會用這些資料聯繫你。</p>
-
-      <label class="f">姓名 <i>*</i><input name="name" required autocomplete="name" placeholder="例：王小明"></label>
-      <label class="f">電話 <i>*</i><input name="phone" type="tel" required inputmode="tel"></label>
-      <label class="f">Email <i>*</i><input name="email" type="email" required placeholder="作品會寄到這裡，請務必正確"></label>
-      <label class="f">LINE 名稱 <i>*</i><input name="lineName" required placeholder="加入官方 LINE 後，我們用這個認出你"></label>
-      <label class="f">IG 帳號（未來標記使用）<input name="ig" placeholder="選填，例如：@jingle_cover"></label>
-      <label class="f">居住縣市 <i>*</i>
-        <select name="city" required>
-          <option value="">請選擇</option>
-          <option>台北市</option><option>新北市</option><option>基隆市</option><option>桃園市</option><option>新竹市</option><option>新竹縣</option><option>苗栗縣</option><option>台中市</option><option>彰化縣</option><option>南投縣</option><option>雲林縣</option><option>嘉義市</option><option>嘉義縣</option><option>台南市</option><option>高雄市</option><option>屏東縣</option><option>宜蘭縣</option><option>花蓮縣</option><option>台東縣</option><option>澎湖縣</option><option>金門縣</option><option>連江縣</option><option>海外</option>
-        </select>
-      </label>
-      <div class="f">你從哪裡知道我們？
-        <div class="chips sm">
-          <label><input type="checkbox" name="source" value="阿怪總監／客製化歌曲 IG"><span>阿怪總監／客製化歌曲 IG</span></label>
-          <label><input type="checkbox" name="source" value="JINGLE 平台 IG"><span>JINGLE 平台 IG</span></label>
-          <label><input type="checkbox" name="source" value="Threads"><span>Threads</span></label>
-          <label><input type="checkbox" name="source" value="朋友推薦"><span>朋友推薦</span></label>
-          <label><input type="checkbox" name="source" value="其他"><span>其他</span></label>
-        </div>
-      </div>
-      <div class="f">作品是否可公開？ <i>*</i>
-        <div class="chips sm">
-          <label><input type="radio" name="public" value="可公開" required><span>可公開（本方案價格）</span></label>
-          <label><input type="radio" name="public" value="不公開"><span>不公開（＋6,000 保密資訊流程費）</span></label>
-        </div>
+    <section class="step" data-step="1">
+      <p class="step-sm">1 / 7</p>
+      <h2>選擇你的封面</h2>
+<div class="opts">
+        <label class="opt"><input type="radio" name="plan" value="cover" required>
+          <span><b>封面人物</b><em>NT$15,000</em><small>一首歌＋你唱歌的樣子｜60 秒音樂＋封面演唱影片</small></span></label>
+        <label class="opt"><input type="radio" name="plan" value="story">
+          <span><b>封面人物＋深度專訪</b><em>NT$29,999</em><small>包含 A 方案，再加上總監深度訪談與拍攝｜2 分鐘內深度訪談＋歌唱影片</small></span></label>
       </div>
     
+
     </section>
 
     <section class="step" data-step="2">
-      <p class="step-sm">2 / 5</p>
+      <p class="step-sm">2 / 7</p>
       <h2>這首歌，唱給誰？</h2>
-      
-
-      <div class="chips">
+<div class="chips">
         <label><input type="radio" name="forWho" value="唱給愛人" required><span>唱給愛人</span></label>
         <label><input type="radio" name="forWho" value="唱給家人"><span>唱給家人</span></label>
         <label><input type="radio" name="forWho" value="唱給重要的人"><span>唱給重要的人</span></label>
@@ -315,21 +293,13 @@
       <label class="f" id="storyField" hidden>這首歌和你的淵源，以及選它的原因 <i>*</i>
         <textarea name="story" rows="4" placeholder="深度專訪會用到。想之後再補充，請寫「後補」"></textarea></label>
     
+    
     </section>
 
-    <section class="step" data-step="1">
-      <p class="step-sm">3 / 5</p>
-      <h2>選擇你的封面</h2>
-      
-
-      <div class="opts">
-        <label class="opt"><input type="radio" name="plan" value="cover" required>
-          <span><b>封面人物</b><em>NT$15,000</em><small>一首歌＋你唱歌的樣子｜60 秒音樂＋封面演唱影片</small></span></label>
-        <label class="opt"><input type="radio" name="plan" value="story">
-          <span><b>封面人物＋深度專訪</b><em>NT$29,999</em><small>包含 A 方案，再加上總監深度訪談與拍攝｜2 分鐘內深度訪談＋歌唱影片</small></span></label>
-      </div>
-    
-      <h3 class="sub-h">加購（可不選）</h3>
+    <section class="step" data-step="3">
+      <p class="step-sm">3 / 7</p>
+      <h2>追加項目</h2>
+      <p class="step-lead">想讓作品更完整，可以在這裡加選（可不選）。</p>
       <p class="hint add-hint">想讓作品更完整，可以在這裡加選。</p>
       <div class="adds">
         <div class="add">
@@ -356,13 +326,13 @@
       </div>
 
 
+    
     </section>
 
     <section class="step" data-step="4">
-      <p class="step-sm">4 / 5</p>
+      <p class="step-sm">4 / 7</p>
       <h2>交件與錄音日期</h2>
-      
-      <div class="f">希望什麼時候收到作品？ <i>*</i>
+<div class="f">希望什麼時候收到作品？ <i>*</i>
         <div class="opts two">
           <label class="opt"><input type="radio" name="dateMode" value="date" required><span><b>指定完成日期</b><small>建議 60 天以上，製作最從容</small></span></label>
           <label class="opt"><input type="radio" name="dateMode" value="flex"><span><b>不急，彈性交件</b><em>－300</em><small>3～5 個月內完成</small></span></label>
@@ -403,13 +373,16 @@
       </div>
 
 
+    
     </section>
 
     <section class="step" data-step="5">
-      <p class="step-sm">5 / 5</p>
-      <h2>付款與最後確認</h2>
-      
-      <div class="f">付款方式 <i>*</i>
+      <p class="step-sm">5 / 7</p>
+      <h2>你的價格</h2>
+      <p class="step-lead">確認金額沒問題，再填寫你的資料。</p>
+      <p class="receipt-cap">訂單明細</p>
+      <div class="receipt" id="receipt"></div>
+<div class="f">付款方式 <i>*</i>
         <div class="opts">
           <label class="opt opt-hero"><input type="radio" name="payType" value="full" required checked>
             <span><i class="opt-badge">推薦｜最划算</i><b>一次付清</b><em>加贈「美肌救星」，現省 NT$2,500</em><small>影片自然美肌，讓你的封面更好看<br>信用卡可分 3～6 期，製作期 45 天起</small></span></label>
@@ -418,11 +391,52 @@
         </div>
         
       </div>
-      <label class="f">備註<textarea name="note" rows="2" placeholder="選填"></textarea></label>
+
+    </section>
+
+    <div class="gate" id="gate"><button type="button" class="btn btn-red btn-block" id="gateBtn">價格 OK，下一步填寫資料 ↓</button></div>
+
+    <section class="step" data-step="6" data-gated hidden>
+      <p class="step-sm">6 / 7</p>
+      <h2>你的資料</h2>
+      <p class="step-lead">作品與通知會用這些資料聯繫你。</p>
+
+
+      <label class="f">姓名 <i>*</i><input name="name" required autocomplete="name" placeholder="例：王小明"></label>
+      <label class="f">電話 <i>*</i><input name="phone" type="tel" required inputmode="tel"></label>
+      <label class="f">Email <i>*</i><input name="email" type="email" required placeholder="作品會寄到這裡，請務必正確"></label>
+      <label class="f">LINE 名稱 <i>*</i><input name="lineName" required placeholder="加入官方 LINE 後，我們用這個認出你"></label>
+      <label class="f">IG 帳號（未來標記使用）<input name="ig" placeholder="選填，例如：@jingle_cover"></label>
+      <label class="f">居住縣市 <i>*</i>
+        <select name="city" required>
+          <option value="">請選擇</option>
+          <option>台北市</option><option>新北市</option><option>基隆市</option><option>桃園市</option><option>新竹市</option><option>新竹縣</option><option>苗栗縣</option><option>台中市</option><option>彰化縣</option><option>南投縣</option><option>雲林縣</option><option>嘉義市</option><option>嘉義縣</option><option>台南市</option><option>高雄市</option><option>屏東縣</option><option>宜蘭縣</option><option>花蓮縣</option><option>台東縣</option><option>澎湖縣</option><option>金門縣</option><option>連江縣</option><option>海外</option>
+        </select>
+      </label>
+      <div class="f">你從哪裡知道我們？
+        <div class="chips sm">
+          <label><input type="checkbox" name="source" value="阿怪總監／客製化歌曲 IG"><span>阿怪總監／客製化歌曲 IG</span></label>
+          <label><input type="checkbox" name="source" value="JINGLE 平台 IG"><span>JINGLE 平台 IG</span></label>
+          <label><input type="checkbox" name="source" value="Threads"><span>Threads</span></label>
+          <label><input type="checkbox" name="source" value="朋友推薦"><span>朋友推薦</span></label>
+          <label><input type="checkbox" name="source" value="其他"><span>其他</span></label>
+        </div>
+      </div>
+      <div class="f">作品是否可公開？ <i>*</i>
+        <div class="chips sm">
+          <label><input type="radio" name="public" value="可公開" required><span>可公開（本方案價格）</span></label>
+          <label><input type="radio" name="public" value="不公開"><span>不公開（＋6,000 保密資訊流程費）</span></label>
+        </div>
+      </div>
     
-      <p class="receipt-cap">訂單明細</p>
-      <div class="receipt" id="receipt"></div>
-      <div class="adjust" id="adjust"></div>
+          <label class="f">備註<textarea name="note" rows="2" placeholder="選填"></textarea></label>
+    
+
+    </section>
+
+    <section class="step" data-step="7" data-gated hidden>
+      <p class="step-sm">7 / 7</p>
+      <h2>製作同意書與簽名</h2>
       <div class="rules">
         <p><b>下單前請確認</b></p>
         <ol>
@@ -436,6 +450,7 @@
       <div class="f">請在下方簽名 <i>*</i>
         <div class="sig-wrap"><canvas id="sig"></canvas><button type="button" class="linklike" id="sigClear">清除重簽</button></div>
       </div>
+    
     
     </section>
 
@@ -621,9 +636,9 @@
   </div>
 </div>
 
-<script src="config.js?v=2612220235"></script>
-<script src="contract.js?v=2612220235"></script>
-<script src="vendor/qrcode.js?v=2612220235"></script>
-<script src="app.js?v=2612220235"></script>
+<script src="config.js?v=2612220251"></script>
+<script src="contract.js?v=2612220251"></script>
+<script src="vendor/qrcode.js?v=2612220251"></script>
+<script src="app.js?v=2612220251"></script>
 </body>
 </html>
