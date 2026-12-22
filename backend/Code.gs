@@ -48,6 +48,8 @@ function doPost(e) {
   try {
     const o = JSON.parse(e.postData.contents);
     if (o.website) return json({ ok: true }); // 機器人欄位（正常客人不會填）
+    // 編號、付款狀態等一律由後台產生，不採用網站送來的值
+    ['orderNo', 'paid', 'paidAmt', 'tradeNo', 'payTime', 'itemId', 'sigUrl', 'chargeAmt', 'testPay', 'pid', 'rushFee'].forEach(function (k) { delete o[k]; });
     const err = validate(o);
     if (err) return json({ ok: false, error: err });
 
@@ -110,7 +112,7 @@ function startPayment(o) {
 }
 
 function payResult(p) {
-  let back = SITE + '?payfail=1', verified = false;
+  let back = SITE + '?payfail=1', verified = false, o = null;
   try {
     if (p.TradeSha !== tradeSha(p.TradeInfo)) throw new Error('TradeSha 不符');
     verified = true;
@@ -120,16 +122,16 @@ function payResult(p) {
       back = SITE + '?payfail=' + encodeURIComponent(d.Message || '付款未完成');
     } else {
       const lock = LockService.getScriptLock(); lock.waitLock(25000);
-      let o, fresh = false;
+      let fresh = false;
       try {
         const it = getFolder('JINGLE 封面人物｜待付款').getFilesByName(r.MerchantOrderNo + '.json');
         if (!it.hasNext()) throw new Error('找不到暫存訂單 ' + r.MerchantOrderNo);
         const f = it.next();
         o = JSON.parse(f.getBlob().getDataAsString());
-        if (!o.orderNo) { // 同一筆只成立一次（瀏覽器跳回與背景通知都會進來）
+        if (!o.paid || !o.itemId) { // 同一筆只成立一次（瀏覽器跳回與背景通知都會進來）
           if (Number(r.Amt) !== Number(o.chargeAmt || o.payNow)) throw new Error('金額不符 ' + r.Amt + ' / ' + (o.chargeAmt || o.payNow));
           o.paid = true; o.paidAmt = Number(r.Amt); o.tradeNo = r.TradeNo || ''; o.payTime = r.PayTime || '';
-          establish(o); fresh = true;
+          delete o.orderNo; establish(o); fresh = true;
           f.setContent(JSON.stringify(o));
         }
       } finally { lock.releaseLock(); }
@@ -140,15 +142,48 @@ function payResult(p) {
     console.error(x);
     if (verified) notifyError(String(x)); // 只有藍新真的送來的資料出錯才通知
   }
-  // Apps Script 頁面在框架內，自動跳轉可能被瀏覽器擋，所以同時放一顆大按鈕
-  const ok = back.indexOf('?paid=') > -1, safe = back.replace(/"/g, '&quot;');
-  return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<div style="font-family:sans-serif;text-align:center;padding:60px 24px;background:#faf7f2;min-height:100vh;box-sizing:border-box">' +
-    '<p style="font-size:44px;margin:0">' + (ok ? '✅' : '⚠️') + '</p>' +
-    '<p style="font-size:20px;font-weight:700;margin:12px 0 8px;color:#1c1917">' + (ok ? '付款成功，預約完成！' : '付款沒有完成') + '</p>' +
-    '<p style="font-size:14px;color:#7d746b;margin:0 0 28px">' + (ok ? '確認信已寄到你的 Email' : '訂單尚未成立，可以回到網站重新付款') + '</p>' +
-    '<a href="' + safe + '" target="_top" style="display:inline-block;background:#a81e28;color:#fff;text-decoration:none;font-weight:700;padding:16px 36px;letter-spacing:.1em">回到網站</a></div>' +
-    '<script>try{window.top.location.href=' + JSON.stringify(back) + ';}catch(e){}</script>').setTitle('JINGLE 封面人物').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  return resultPage(back, o);
+}
+/* 付款結果頁（Apps Script 頁面無法自動跳轉，所以成功時直接在這裡給「最後一步：傳 LINE」） */
+function resultPage(back, o) {
+  const ok = back.indexOf('?paid=') > -1, safe = h(back);
+  const wrap = function (inner) {
+    return HtmlService.createHtmlOutput('<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<div style="font-family:' + SANS + ';background:' + C_IVORY + ';min-height:100vh;box-sizing:border-box;padding:28px 18px 40px;color:' + C_INK + '">' +
+      '<div style="max-width:440px;margin:0 auto">' + inner + '</div></div>').setTitle('JINGLE 封面人物').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  };
+  if (!ok) return wrap('<div style="text-align:center;padding-top:40px"><p style="font-size:44px;margin:0">⚠️</p>' +
+    '<p style="font-size:20px;font-weight:700;margin:12px 0 8px">付款沒有完成</p>' +
+    '<p style="font-size:14px;color:' + C_MUTED + ';margin:0 0 28px;line-height:1.7">訂單尚未成立。你填的資料都還在，<br>回到網站確認後再付款一次即可。</p>' +
+    '<a href="' + safe + '" target="_top" style="display:inline-block;background:' + C_RED + ';color:#fff;text-decoration:none;font-weight:700;padding:16px 36px;letter-spacing:.1em">回到網站重新付款</a></div>');
+  return wrap(
+    '<div style="text-align:center">' +
+    '<div style="width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:#2f7a3b;color:#fff;font:700 30px/56px sans-serif">✓</div>' +
+    '<p style="margin:0;font:700 13px/1 ' + SANS + ';letter-spacing:.24em;color:#2f7a3b">付款成功・預約完成</p>' +
+    '<p style="margin:14px 0 2px;font-size:12px;color:' + C_MUTED + ';letter-spacing:.2em">訂單編號</p>' +
+    '<p style="display:inline-block;margin:6px 0 0;padding:8px 20px;font:700 30px/1.2 Georgia,serif;color:' + C_RED + ';background:#fdf1f1;border:1.5px dashed ' + C_RED + ';letter-spacing:.08em">' + h(o.orderNo) + '</p>' +
+    '<p style="margin:8px 0 0;font-size:13px;color:' + C_MUTED + '">確認信已寄到 ' + h(o.email) + '</p></div>' +
+    '<div style="margin-top:26px;background:#fff;border:2px solid ' + C_RED + ';padding:22px 18px 18px;position:relative">' +
+    '<span style="position:absolute;top:-13px;left:16px;background:' + C_RED + ';color:#fff;font:700 12px/1 ' + SANS + ';letter-spacing:.16em;padding:6px 10px">最後一步・必做</span>' +
+    '<p style="margin:6px 0 8px;font:800 21px/1.45 ' + SERIF + '">傳訂單編號到官方 LINE<br>預約你的錄音拍攝時間</p>' +
+    '<p style="margin:0 0 16px;font-size:13px;line-height:1.7;color:#57514b">完成這一步，我們才能為你安排錄音。按下按鈕會自動帶入訂單編號，只要按「傳送」。</p>' +
+    '<a href="' + h(lineMsgUrl(o)) + '" target="_top" style="display:block;text-align:center;background:#06c755;color:#fff;text-decoration:none;font:700 17px/1 ' + SANS + ';letter-spacing:.1em;padding:19px 10px;border-radius:6px">開啟 LINE，傳送訂單編號</a>' +
+    '<p style="margin:10px 0 0;text-align:center;font-size:12px;color:' + C_MUTED + '">沒有反應？在 LINE 搜尋 ID：<b style="color:' + C_INK + '">' + h(LINE_ID) + '</b></p></div>' +
+    '<p style="text-align:center;margin:24px 0 0"><a href="' + safe + '" target="_top" style="font-size:13px;color:' + C_MUTED + '">回到網站</a></p>');
+}
+/* 補單：付款成功但訂單沒建立時使用。把 pid 換成 Drive「待付款」裡的檔名（不含 .json），選 recoverPaid 執行 */
+function recoverPaid() {
+  const pid = 'P261222111744980';
+  const it = getFolder('JINGLE 封面人物｜待付款').getFilesByName(pid + '.json');
+  if (!it.hasNext()) throw new Error('找不到 ' + pid);
+  const f = it.next(), o = JSON.parse(f.getBlob().getDataAsString());
+  if (o.paid && o.itemId) { console.log('這筆已經成立：' + o.orderNo); return; }
+  o.paid = true; o.paidAmt = Number(o.chargeAmt || o.payNow); o.tradeNo = '（手動補單，請到藍新後台對帳）'; o.payTime = '';
+  delete o.orderNo;
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try { establish(o); f.setContent(JSON.stringify(o)); } finally { lock.releaseLock(); }
+  mailCustomer(o); mailOwner(o);
+  console.log('補單完成：' + o.orderNo + '　monday：https://aguai.monday.com/boards/' + BOARD_ID + '/pulses/' + o.itemId);
 }
 function notifyError(msg) {
   const to = prop('NOTIFY_EMAIL'); if (!to) return;

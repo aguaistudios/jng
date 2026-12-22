@@ -966,21 +966,25 @@
   }
   function showDone(o) {
     const desk = isDesktop();
-    const shortTxt = `你好，我完成了 JINGLE 封面人物預約\n訂單編號：${o.orderNo}\n姓名：${o.name}`;
-    const head = `${o.paid ? `<div class="preview-note">✅ <b>付款成功，預約完成！</b>確認信已寄到你的 Email${o.email ? ` <b>${esc(o.email)}</b>` : ""}。接下來，你只需要在官方 LINE <b>預約錄音拍攝時間</b>就可以了。</div>` : o.saved ? `<div class="preview-note">我們已收到你的訂單，確認信已寄到 <b>${esc(o.email)}</b>。接下來，你只需要在官方 LINE <b>預約錄音拍攝時間</b>就可以了。</div>` : `<div class="preview-note">請把訂單傳到官方 LINE，接下來只需要在 LINE <b>預約錄音拍攝時間</b>就可以了。</div>`}
-      <p class="hint center">你的訂單編號</p><p class="done-num">${esc(o.orderNo)}</p>`;
+    const shortTxt = `你好，我完成了 JINGLE 封面人物預約\n訂單編號：${o.orderNo}\n姓名：${o.name || ""}`;
     const txt = o.paid ? shortTxt : lineText(o);
+    const k = o.paid ? "付款成功・預約完成" : o.saved ? "已收到你的訂單" : "訂單已建立";
+    const mail = o.email && (o.paid || o.saved) ? `<p class="dn-mail">確認信已寄到 ${esc(o.email)}</p>` : "";
     const box = o.paid ? "" : `<details class="copy-d"><summary>查看訂單內容</summary><div class="copybox" id="copyBox">${esc(txt)}</div></details>`;
-    $("#doneBody").innerHTML = desk ? `${head}
-      <p class="done-lead">最後一步：用手機加入官方 LINE，<br>我們會與你確認錄音時段。</p>
-      <div class="qr">${qrSvg(lineMsgUrl(shortTxt))}</div>
-      <p class="hint center">打開手機相機或 LINE 掃描 QR Code${C.LINE_ID ? "，會自動帶入你的訂單編號，按送出就完成了" : "，加入好友後傳送你的訂單編號"}</p>
-      ${C.LINE_ID ? `<p class="hint center">也可以在 LINE 搜尋 ID：<b>${esc(C.LINE_ID)}</b></p>` : ""}
-      ${o.saved ? `<p class="hint center">完整訂單內容也已寄到你的 Email</p>` : ""}${box}`
-    : `${head}
-      <p class="done-lead">最後一步：把訂單傳到官方 LINE，<br>我們會與你確認錄音時段。</p>
-      <button type="button" class="btn btn-red btn-block" id="goLine">${C.LINE_ID ? "開啟 LINE，傳送訂單" : "複製訂單資料，前往 LINE"}</button>
-      <p class="hint center">${C.LINE_ID ? "LINE 會自動帶入訂單內容，按送出就完成了" : "到 LINE 對話框長按「貼上」，按送出就完成了"}</p>${box}`;
+    const act = desk
+      ? `<div class="qr">${qrSvg(lineMsgUrl(shortTxt))}</div>
+         <p class="dn-tip">用手機相機或 LINE 掃描，會自動帶入訂單編號，按「傳送」就完成</p>`
+      : `<button type="button" class="dn-line" id="goLine">開啟 LINE，傳送訂單編號</button>
+         <p class="dn-tip">會自動帶入訂單編號，只要按「傳送」</p>`;
+    $("#doneBody").innerHTML = `
+      <div class="dn-hero"><div class="dn-check">✓</div><p class="dn-k">${k}</p>
+        <p class="dn-cap">訂單編號</p><p class="done-num">${esc(o.orderNo)}</p>${mail}</div>
+      <div class="dn-must"><span class="dn-tag">最後一步・必做</span>
+        <h3>傳訂單編號到官方 LINE<br>預約你的錄音拍攝時間</h3>
+        <p>完成這一步，我們才能為你安排錄音與拍攝。</p>
+        ${act}
+        ${C.LINE_ID ? `<p class="dn-id">沒有反應？在 LINE 搜尋 ID：<b>${esc(C.LINE_ID)}</b></p>` : ""}
+      </div>${box}`;
     const mh = $("#doneModal .modal-head b"); if (mh) mh.textContent = o.paid ? "預約完成" : "訂單已建立";
     openModal($("#doneModal"));
     $("#goLine")?.addEventListener("click", async () => {
