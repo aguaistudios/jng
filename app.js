@@ -585,12 +585,12 @@
       ...(r.planKey === "cover" ? [`<div class="up up-plan"><p class="up-tag">升級推薦</p><b>升級為「封面人物＋深度專訪」</b><p>像名人專訪一樣，由總監深度訪談與拍攝，說出你的故事。</p><button type="button" class="up-add" data-adj-plan="story">＋ 升級　${money(C.PLANS.story.price - C.PLANS.cover.price)}</button></div>`] : []),
       ...off.map((a) => `<div class="up"><p class="up-tag">加購推薦</p><b>${a.name}</b><p>${a.pitch}</p><button type="button" class="up-add" data-adj-toggle="${a.k}">＋ 加入　${money(a.price())}${a.unit || ""}</button></div>`),
     ].join("");
-    $("#adjust").innerHTML = `<p class="adj-k">Optional｜可再追加</p>
-      <h3 class="adj-h">送出前，還想讓封面更完整嗎？</h3>
-      <p class="adj-lead">以下都<b>不是必選</b>，點一下就能加入或移除，上方明細與總額會即時更新。</p>
-      ${upsell ? `<div class="ups">${upsell}</div>` : ""}
-      ${chosen ? `<div class="adj-list"><p class="adj-cap">你已加購</p>${chosen}</div>` : ""}
-      <details class="adj-more"><summary>想換方案？</summary><div class="adj-plans">${plans}</div></details>`;
+    // 只推薦還沒選的；全部都選了就不顯示（不和上方重複）
+    $("#adjust").hidden = !upsell;
+    $("#adjust").innerHTML = upsell ? `<p class="adj-k">Last chance｜最後追加</p>
+      <h3 class="adj-h">付款前，還想讓封面更完整嗎？</h3>
+      <p class="adj-lead">以下是你<b>還沒加選</b>的項目，點一下就加入，上方金額即時更新；加入後可在「追加項目」取消。</p>
+      <div class="ups">${upsell}</div>` : "";
   }
   $("#adjust")?.addEventListener("click", (e) => {
     const p = e.target.closest("[data-adj-plan]"), t = e.target.closest("[data-adj-toggle]"), c = e.target.closest("[data-adj-ch]");
