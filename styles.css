@@ -1117,3 +1117,15 @@ button{font-family:inherit}
 .adjust .adj-plan span{color:#bdb5ab}
 .adjust .adj-plan.on{border-color:#e7a3a8;background:#3a1f21;box-shadow:none}
 @media (min-width:700px){.adjust{margin:0 0 28px;padding:28px 26px 24px}.adjust .ups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== v37：一頁式下單＋草稿 ===== */
+.flow-btns:has(#prevBtn[hidden]){grid-template-columns:1fr}
+#orderForm .step{padding-top:34px;padding-bottom:30px}
+#orderForm .step + .step{border-top:1px solid var(--line)}
+#orderForm .step h2{font-size:clamp(26px,6vw,34px);margin-bottom:8px}
+#orderForm .step h2 + *{margin-top:18px}
+.step-lead{margin:0 0 20px;font-size:14px;color:var(--ink-2)}
+.step-sm{letter-spacing:.12em}
+.draft-bar{position:sticky;top:0;z-index:5;max-width:620px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#eef5ec;color:#2d5a28;font-size:13px;line-height:1.5;border-bottom:1px solid #d3e4cf}
+.draft-bar.warn{background:#fdf1f1;color:var(--red-d);border-bottom-color:#f0d2d4}
+.draft-bar .linklike{flex:none;font-size:13px}

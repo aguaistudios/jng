@@ -155,10 +155,12 @@
   /* ========== 下單通道 ========== */
   const flow = $("#flow"), TOTAL_STEPS = 5;
   let step = 1;
-  const openFlow = (plan) => {
+  let draftTried = false;
+  const openFlow = (plan, msg) => {
+    if (!draftTried) { draftTried = true; restoreDraft(msg); }
     if (plan) $$("input[name=plan]").find((r) => r.value === plan).checked = true;
     flow.hidden = false; document.body.style.overflow = "hidden";
-    goStep(step); update();
+    update(); goStep();
   };
   /* ===== 追蹤（像素埋點）=====
      有 data-track 的元素被點擊時送出事件。之後裝好 Meta Pixel（fbq）、GA4（gtag）
@@ -217,30 +219,107 @@
   $$("[data-open-order]").forEach((b) => b.addEventListener("click", () => openFlow(b.dataset.openOrder)));
   $("#flowClose").addEventListener("click", closeFlow);
 
-  function goStep(n) {
-    step = n;
-    $$(".step").forEach((s) => (s.hidden = +s.dataset.step !== n));
-    $("#flowCount").textContent = `${n} / ${TOTAL_STEPS}`;
-    $("#flowBar").style.width = (n / TOTAL_STEPS) * 100 + "%";
-    $("#prevBtn").textContent = n === 1 ? "返回" : "上一步";
-    $("#nextBtn").textContent = n === TOTAL_STEPS ? (C.PAYMENT ? "確認並前往付款" : "確認送出訂單") : "下一步";
+  // 一頁式：所有區塊同時顯示，送出時一次檢查
+  const ORDER = [3, 2, 1, 4, 5]; // 資料 → 歌 → 方案 → 日期 → 付款確認
+  function goStep() {
+    step = 5;
+    $$(".step").forEach((s) => (s.hidden = false));
+    $("#prevBtn").hidden = true;
+    $("#nextBtn").textContent = C.PAYMENT ? "確認並前往付款" : "確認送出訂單";
     $("#flowErr").hidden = true;
-    form.scrollTop = 0;
-    if (n === 5) { renderReceipt(); renderAdjust(); requestAnimationFrame(sizeCanvas); }
+    renderReceipt(); renderAdjust(); requestAnimationFrame(() => { sizeCanvas(); restoreSig(); });
+    flowProgress();
   }
+  // 進度：依捲動位置顯示目前在第幾區
+  function flowProgress() {
+    const secs = ORDER.map((k) => $(`.step[data-step="${k}"]`)), top = form.getBoundingClientRect().top + 120;
+    let cur = 1; secs.forEach((el, i) => { if (el.getBoundingClientRect().top <= top) cur = i + 1; });
+    const max = form.scrollHeight - form.clientHeight, pct = max > 0 ? form.scrollTop / max : 0;
+    $("#flowCount").textContent = `${cur} / 5`;
+    $("#flowBar").style.width = Math.max(4, pct * 100) + "%";
+  }
+  form.addEventListener("scroll", () => requestAnimationFrame(flowProgress), { passive: true });
   let errTarget = null;
   $("#flowErr").addEventListener("click", () => errTarget?.scrollIntoView({ behavior: "smooth", block: "center" }));
-  $("#prevBtn").addEventListener("click", () => (step === 1 ? closeFlow() : goStep(step - 1)));
+  $("#prevBtn").addEventListener("click", closeFlow);
+  function validateAll() {
+    const labels = []; let el = null;
+    for (const n of ORDER) {
+      const r = validateStep(n);
+      if (r.msg) { labels.push(r.msg.replace(/^請完成：/, "")); el = el || r.el; }
+    }
+    return labels.length ? { msg: `請完成：${labels.join("、")}`, el } : {};
+  }
   $("#nextBtn").addEventListener("click", () => {
-    const bad = validateStep(step);
+    const bad = validateAll();
     const err = $("#flowErr");
     if (bad.msg) {
       err.hidden = false; err.textContent = "⚠ " + bad.msg; errTarget = bad.el;
       err.classList.remove("shake"); void err.offsetWidth; err.classList.add("shake");
       bad.el?.scrollIntoView({ behavior: "smooth", block: "center" }); return;
     }
-    if (step < TOTAL_STEPS) goStep(step + 1); else submit();
+    saveDraft(); submit();
   });
+
+  /* ========== 草稿暫存（付款失敗、頁面跳掉、重新整理都不會不見） ========== */
+  const DRAFT_KEY = "jngDraft", DRAFT_DAYS = 14;
+  const SKIP = new Set(["website", "agreeContract", "agreeNoRefund"]);
+  let draftT, restoring = false;
+  function saveDraft() {
+    if (restoring || !draftTried) return;
+    try {
+      const f = {};
+      for (const el of form.elements) {
+        if (!el.name || SKIP.has(el.name) || el.type === "button") continue;
+        if (el.type === "radio") { if (el.checked) f[el.name] = el.value; }
+        else if (el.type === "checkbox") { (f[el.name] = f[el.name] || []); if (el.checked) f[el.name].push(el.value); }
+        else f[el.name] = el.value;
+      }
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ t: Date.now(), f, recDates, sig: hasInk ? cv.toDataURL("image/png") : "", agreed: form.agreeContract.checked }));
+    } catch (e) {}
+  }
+  function saveSoon() { clearTimeout(draftT); draftT = setTimeout(saveDraft, 400); }
+  function loadDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+      if (!d || Date.now() - d.t > DRAFT_DAYS * 864e5) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+  let pendingSig = "";
+  function restoreDraft(msg) {
+    const d = loadDraft(); if (!d) return false;
+    restoring = true;
+    for (const el of form.elements) {
+      if (!el.name || SKIP.has(el.name) || !(el.name in d.f)) continue;
+      const v = d.f[el.name];
+      if (el.type === "radio") el.checked = el.value === v;
+      else if (el.type === "checkbox") el.checked = Array.isArray(v) && v.includes(el.value);
+      else el.value = v;
+    }
+    recDates = Array.isArray(d.recDates) ? d.recDates : [];
+    const m = /[?&]v=([\w-]{11})/.exec(form.songUrl.value || "");
+    if (m) pickSong(m[1], form.songTitle.value);
+    if (d.agreed) { form.agreeContract.disabled = false; form.agreeContract.checked = true; }
+    pendingSig = d.sig || "";
+    restoring = false;
+    $("#draftMsg").textContent = msg || `已為你還原上次填寫的資料（${new Date(d.t).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}）`;
+    $("#draftBar").hidden = false;
+    return true;
+  }
+  function restoreSig() {
+    if (!pendingSig) return;
+    const img = new Image(), r = cv.getBoundingClientRect();
+    img.onload = () => { ctx.drawImage(img, 0, 0, r.width, r.height); hasInk = true; };
+    img.src = pendingSig; pendingSig = "";
+  }
+  $("#draftClear").addEventListener("click", () => {
+    if (!confirm("確定要清除已填寫的內容，重新開始嗎？")) return;
+    clearDraft(); location.reload();
+  });
+  form.addEventListener("input", saveSoon);
+  form.addEventListener("change", saveSoon);
 
   /* ========== 選歌 ========== */
   const q = $("#songQuery"), results = $("#songResults"), picked = $("#songPicked"), searchBox = $(".song-search");
@@ -473,6 +552,7 @@
       + (r.isDeposit ? `<div class="sub"><span>本次付訂金／錄音當天付尾款</span><span>${money(r.deposit)}／${money(r.tail)}</span></div>` : `<div class="sub"><span>美肌救星（一次付清贈送）</span><span>$0</span></div>`)
  : "<div><span>尚未選擇方案</span></div>";
     if (step === 5) { renderReceipt(); renderAdjust(); }
+    saveSoon();
   }
   let lastTotal = null, deltaT;
 
@@ -775,8 +855,8 @@
   const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   cv.addEventListener("pointerdown", (e) => { drawing = true; cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(...pos(e)); });
   cv.addEventListener("pointermove", (e) => { if (drawing) { ctx.lineTo(...pos(e)); ctx.stroke(); hasInk = true; } });
-  ["pointerup", "pointercancel"].forEach((t) => cv.addEventListener(t, () => { drawing = false; if (hasInk) { clearInvalid(cv); $("#flowErr").hidden = true; } }));
-  $("#sigClear").addEventListener("click", () => { ctx.clearRect(0, 0, cv.width, cv.height); hasInk = false; });
+  ["pointerup", "pointercancel"].forEach((t) => cv.addEventListener(t, () => { drawing = false; if (hasInk) { clearInvalid(cv); $("#flowErr").hidden = true; saveSoon(); } }));
+  $("#sigClear").addEventListener("click", () => { ctx.clearRect(0, 0, cv.width, cv.height); hasInk = false; saveSoon(); });
 
   /* ========== 送出 ========== */
   // 暫時編號（只在後台連不上、改走 LINE 時使用）；正式編號 JNG-10001 起由後台依序產生
@@ -851,11 +931,13 @@
     history.replaceState(null, "", location.pathname + location.hash);
     if (q.has("paid")) {
       try { sessionStorage.removeItem("jngPending"); } catch {}
+      clearDraft();
       jngTrack("purchase", { plan: pend.planKey, value: pend.payNow });
       showDone(Object.assign({ saved: true, paid: true, orderNo: q.get("paid") }, pend));
     } else {
       const why = q.get("payfail");
-      alert("付款沒有完成" + (why && why !== "1" ? "（" + why + "）" : "") + "，訂單尚未成立。\n你可以重新送出訂單再付款一次，或傳 LINE 給我們協助。");
+      openFlow(null, "付款沒有完成" + (why && why !== "1" ? "（" + why + "）" : "") + "，訂單尚未成立。你填的資料都還在，確認後再按一次付款即可。");
+      $("#draftBar").classList.add("warn");
     }
   }
   const isDesktop = () => matchMedia("(hover: hover) and (pointer: fine)").matches && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
